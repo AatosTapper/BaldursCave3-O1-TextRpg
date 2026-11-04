@@ -1,0 +1,37 @@
+package o1.bc3
+
+class DialogueSet(lines: Vector[String], onFinished: () => Unit = () => ()):
+    private var currLine = 0
+    private var onFinishCalled = false
+
+    def isDone: Boolean = currLine >= lines.size
+
+    def nextLine: Option[String] =
+        if isDone then
+            if !onFinishCalled then
+                onFinishCalled = true
+                onFinished()
+            None
+        else
+            val i = currLine
+            currLine += 1
+            Some(lines(i))
+
+
+class NPC(val name: String, val description: String, dialogues: Vector[DialogueSet]):
+    private var currDialogue = 0
+
+    /**
+      * Check whether the current dialogue set is finished
+      */
+    def isDone = dialogues(currDialogue).isDone
+
+    /**
+      * Get the next line of dialogue
+      */
+    def speak: Option[String] = dialogues(currDialogue).nextLine
+
+    /**
+      * Go to the next dialogue set, if it exists
+      */
+    def advanceToNextDialogue() = currDialogue = math.min(currDialogue + 1, dialogues.size - 1)

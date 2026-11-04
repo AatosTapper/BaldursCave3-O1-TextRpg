@@ -1,0 +1,127 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="krWp9AnG1RNZldbjlP1Q">
+    <mxGraphModel dx="1875" dy="2364" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="3jq88UpqQkQij9vpFUul-1" parent="1" style="whiteSpace=wrap;html=1;aspect=fixed;" value="" vertex="1">
+          <mxGeometry height="80" width="80" x="337.5" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="The Iron Threshold" vertex="1">
+          <mxGeometry height="30" width="60" x="347.5" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-5" parent="1" style="whiteSpace=wrap;html=1;" value="The Abandoned Watchpost" vertex="1">
+          <mxGeometry height="60" width="90" x="120" y="680" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-6" parent="1" style="whiteSpace=wrap;html=1;" value="The Sentinel&#39;s Passage" vertex="1">
+          <mxGeometry height="200" width="115" x="320" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-8" parent="1" style="whiteSpace=wrap;html=1;" value="The Barracks" vertex="1">
+          <mxGeometry height="100" width="240" x="257.5" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-9" parent="1" style="whiteSpace=wrap;html=1;" value="The Foundry" vertex="1">
+          <mxGeometry height="150" width="142.5" x="190" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-10" parent="1" style="whiteSpace=wrap;html=1;" value="The Rune Chamber" vertex="1">
+          <mxGeometry height="150" width="132.5" x="417.5" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-14" parent="1" style="whiteSpace=wrap;html=1;" value="The Warden&#39;s Sanctum" vertex="1">
+          <mxGeometry height="110" width="115" x="320" y="-10" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-17" parent="1" style="whiteSpace=wrap;html=1;" value="The Adamantine Vault" vertex="1">
+          <mxGeometry height="60" width="80" x="337.5" y="-120" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-18" parent="1" style="whiteSpace=wrap;html=1;" value="The Hall of Ancestors" vertex="1">
+          <mxGeometry height="80" width="200" x="277.5" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-19" parent="1" style="whiteSpace=wrap;html=1;" value="The Last Watch" vertex="1">
+          <mxGeometry height="40" width="60" x="550" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-23" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-6" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="3jq88UpqQkQij9vpFUul-1" value="Gate">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="330" y="830" as="sourcePoint" />
+            <mxPoint x="430" y="830" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-24" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-5" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" target="3jq88UpqQkQij9vpFUul-6" value="small door left">
+          <mxGeometry relative="1" width="100" x="0.0909" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="220" y="710" />
+            </Array>
+            <mxPoint x="250" y="690" as="sourcePoint" />
+            <mxPoint x="350" y="690" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-25" edge="1" parent="1" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="3jq88UpqQkQij9vpFUul-19" value="">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="435" y="689.5" as="sourcePoint" />
+            <mxPoint x="535" y="689.5" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-26" connectable="0" parent="3jq88UpqQkQij9vpFUul-25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="small door right" vertex="1">
+          <mxGeometry relative="1" x="0.2082" as="geometry">
+            <mxPoint x="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-27" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-8" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="3jq88UpqQkQij9vpFUul-6" value="sturdy door">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="330" y="590" as="sourcePoint" />
+            <mxPoint x="430" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-28" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-9" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;entryX=0.083;entryY=-0.003;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.613;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="3jq88UpqQkQij9vpFUul-8" value="heavy metal door">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="260" y="423.15" as="sourcePoint" />
+            <mxPoint x="300" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-30" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-10" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;entryX=0.948;entryY=-0.01;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="3jq88UpqQkQij9vpFUul-8" value="old door">
+          <mxGeometry relative="1" width="100" x="0.1425" y="-2" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points" />
+            <mxPoint x="287" y="430" as="sourcePoint" />
+            <mxPoint x="287" y="480" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-31" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-18" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;exitX=0.072;exitY=1.005;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.716;entryY=-0.021;entryDx=0;entryDy=0;entryPerimeter=0;" target="3jq88UpqQkQij9vpFUul-9" value="">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="250" y="250" as="sourcePoint" />
+            <mxPoint x="350" y="250" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-32" connectable="0" parent="3jq88UpqQkQij9vpFUul-31" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="carved door left" vertex="1">
+          <mxGeometry relative="1" x="-0.0736" y="-1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-33" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-18" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;exitX=0.819;exitY=1.031;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.185;entryY=-0.007;entryDx=0;entryDy=0;entryPerimeter=0;" target="3jq88UpqQkQij9vpFUul-10" value="carved door right">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="400" y="230" as="sourcePoint" />
+            <mxPoint x="500" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-34" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-14" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="3jq88UpqQkQij9vpFUul-18" value="dark passage">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="330" y="110" as="sourcePoint" />
+            <mxPoint x="430" y="110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="3jq88UpqQkQij9vpFUul-35" edge="1" parent="1" source="3jq88UpqQkQij9vpFUul-17" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;endSize=8;startSize=8;rounded=0;defaultLabelBackgroundColor=page;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="3jq88UpqQkQij9vpFUul-14" value="vault door">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <Array as="points" />
+            <mxPoint x="330" y="-30" as="sourcePoint" />
+            <mxPoint x="430" y="-30" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

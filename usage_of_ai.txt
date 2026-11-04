@@ -1,0 +1,5 @@
+Ai was used for inspiration and co-writing on room and item names + descriptions, AKA. thematic/lore content.
+
+Ai was NOT used for writing any code or creating gameplay mechanics.
+
+Ai was NOT used for creating the dungeon layout and map image.

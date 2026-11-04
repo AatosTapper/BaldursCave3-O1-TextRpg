@@ -1,0 +1,197 @@
+package o1.bc3
+
+
+/**
+  * This file the basic content/data of the game
+  */
+
+
+object Items:
+    val adamantineCore = Item("adamantine core", "A rare power source for ancient constructs or legendary armor.")
+    val sturdyKey      = Item("key", "Seems useful...")
+
+
+
+object NPCs:
+    /**
+      * Backstory: Garn was among the dwarves tasked with protecting the Citadel's most sacred chambers.
+      * He failed to defend them when the fortress fell, and now sees the opportunity to accompany you as a chance at redemption.
+      */
+    val garn: NPC = NPC("Garn", "An old but sturdy-looking dwarf, with a thick grey beard braided and bound with small iron rings. His face is weathered, bearing deep wrinkles and a long scar running across his left cheek. " +
+        "He wears a suit of darkened dwarven armor, engraved with intricate runes that emit a faint blue glow. " +
+        "Eyes hold the weariness of someone who has witnessed great loss.",
+        Vector(
+            DialogueSet(Vector(
+                "Garn: Hold! Another living soul? I thought I was the last one left in this cursed place.",
+                "You: Who are you?",
+                "Garn: Garn. I was a Rune-Keeper of this fortress, entrusted with guarding its most sacred chambers. Though, judging by what happened here, I cannot say I did a particularly good job.",
+                "You: What happened to this place?",
+                "Garn: Something awoke deep within the mountain. The halls were overrun, and our garrison fell one by one. I was ordered to protect the inner chambers, but I failed. I have been hiding here ever since.",
+                "You: I'm looking for the Adamantine Core.",
+                "Garn: The Core? Then you intend to venture into the heart of this fortress? You have either remarkable courage or very little sense.",
+                "You: I could use some help getting there.",
+                "Garn: Perhaps... Perhaps this is my chance to set things right. I know these halls, and my runes can mend wounds as well as protect against harm. You won't have to face whatever lurks below alone.",
+                "Garn: Very well. I shall accompany you. This time, I will not abandon my post.",
+            ), Scripts.garnJoinsYou)
+        ));
+
+
+
+object Rooms:
+    val entrance = Area(
+        "The Iron Threshold (entrance)",
+        "A massive stone entry hall carved directly into the mountain. Rusted iron supports line the walls, and the remains of an enormous dwarven gate stand partially open. The air is cold and still, with the distant sound of dripping water.")
+
+    val hallway = Area(
+        "The Sentinel's Passage (hallway)",
+        "A long, narrow corridor connecting the outer fortress to its inner sections. Old banners hang torn from the walls, and empty guard posts suggest that this passage was once heavily defended. The silence is occasionally interrupted by distant metallic noises.")
+
+    val keyRoom = Area(
+        "The Abandoned Watchpost (room)",
+        "A small former guard station branching off from the main corridor. Its stone walls are covered in faded military markings, and broken furniture is scattered across the floor. It appears to have been abandoned in a hurry.")
+
+    val companionRoom = Area(
+        "The Last Watch (room)",
+        "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, and a lone survivor has taken shelter here, seemingly having spent quite some time avoiding whatever now roams the fortress.")
+
+    // Basic encounter
+    val barracks = Area(
+        "The Barracks",
+        "A large communal sleeping chamber where dwarven soldiers once rested between shifts. Rows of stone beds and rusted weapon racks remain, while the room itself shows signs of a violent struggle.",
+        "You hear a faint growl, almost as if there is someone (or something) here...")
+
+    // Harder encounter left
+    val foundry = Area(
+        "The Foundry",
+        "An enormous industrial chamber containing the remains of the Citadel's metalworking operations. Large furnaces dominate the room, their interiors still glowing faintly with residual heat. The walls are blackened by centuries of smoke.",
+        "But what is that...")
+
+    // Harder encounter right
+    val runeChamber = Area(
+        "The Rune Chamber",
+        "A secluded chamber covered in intricate dwarven runes. Strange markings cover the floor and walls, and a faint magical hum resonates throughout the room. Whatever purpose this chamber once served, it was clearly important.",
+        "You have a bad feeling about this room...")
+
+    // Breather room
+    val hallOfAncestors = Area(
+        "The Hall of Ancestors",
+        "A spacious gathering hall adorned with enormous stone carvings depicting dwarven kings, warriors, and craftsmen. Inscriptions along the walls tell fragments of the Citadel's history, including its construction and the importance of the Adamantine Core. Unlike the rest of the fortress, this room feels relatively undisturbed.",
+        "You should take a breather.")
+
+    // Boss room
+    val scanctum = Area(
+        "The Warden's Sanctum",
+        "A vast circular chamber deep within the mountain. Massive pillars support the ceiling, and elaborate dwarven engravings cover the surrounding walls. At the far end stands an imposing structure built to protect something of immense importance. The atmosphere is oppressive, and the room feels unmistakably like the fortress's final line of defence.")
+
+    // Win room
+    val vault = Area(
+        "The Adamantine Vault",
+        "A secluded chamber hidden behind the Warden's Sanctum. At its centre lies the legendary Adamantine Core, surrounded by an ancient dwarven mechanism. Its metallic surface reflects a faint, unnatural light, illuminating the otherwise dark chamber.")
+
+
+    /**
+      * Paths between rooms
+      */
+
+    entrance.setNeighbor("gate", Path(hallway))
+    hallway.setNeighbors(Vector(
+        "sturdy door"      -> Path(barracks, "Sturdy door is locked!", () => Scripts.keyOpenCond(Items.sturdyKey)),
+        "small door left"  -> Path(keyRoom),
+        "small door right" -> Path(companionRoom),
+        "gate"             -> Path(entrance)
+    ))
+
+    keyRoom      .setNeighbor("small door", Path(hallway))
+    companionRoom.setNeighbor("small door", Path(hallway))
+
+    barracks.setNeighbors(Vector(
+        "heavy metal door" -> Path(foundry),
+        "old door"         -> Path(runeChamber),
+        "sturdy door"      -> Path(hallway, "Sturdy door is locked!", () => Scripts.keyOpenCond(Items.sturdyKey))
+    ))
+
+    foundry.setNeighbors(Vector(
+        "heavy metal door" -> Path(barracks),
+        "carved door"      -> Path(hallOfAncestors),
+    ))
+
+    runeChamber.setNeighbors(Vector(
+        "old door"       -> Path(barracks),
+        "carved door"    -> Path(hallOfAncestors),
+    ))
+
+    hallOfAncestors.setNeighbors(Vector(
+        "dark passage"      -> Path(scanctum),
+        "carved door left"  -> Path(foundry),
+        "carved door right" -> Path(runeChamber),
+    ))
+
+    scanctum.setNeighbors(Vector(
+        "vault door"   -> Path(vault),
+        "dark passage" -> Path(hallOfAncestors),
+    ))
+
+    vault.setNeighbor("vault door", Path(scanctum))
+
+
+    /**
+      * Items in rooms
+      */
+
+    keyRoom.addItem(Items.sturdyKey)
+    vault.addItem(Items.adamantineCore)
+
+    /**
+      *  Callbacks etc. in rooms
+      */
+
+    companionRoom.onEnter.register(Scripts.companionRoomOnEnter)
+    companionRoom.addNpc(NPCs.garn)
+
+    barracks.onEnter.register(Scripts.barracksEnterWithoutGarn)
+
+
+/**
+  * Small callback functions that behave like scripts
+  */
+object Scripts:
+    def keyOpenCond(key: Item): Boolean =
+        if ContextProvider.get.player.has(key.name) then
+            ContextProvider.get.roundEvents += Event(s"Door opened with ${key.name}")
+            true
+        else false
+
+    def companionRoomOnEnter(): Boolean =
+        ContextProvider.get.roundEvents += Event("Is that a friendly face? Might want to ask for directions...")
+        true // Only show this hint once
+
+    def garnJoinsYou() =
+        ContextProvider.get.player.location.removeNpc(NPCs.garn.name)
+        ContextProvider.get.player.hasGarn = true
+        ContextProvider.get.roundEvents += Event("Garn joined your party")
+
+    def barracksEnterWithoutGarn(): Boolean =
+        // We want to make sure the player goes to get the companion first, or it'll be difficult
+        if !ContextProvider.get.player.hasGarn then
+            ContextProvider.get.roundEvents += Event("This place seems dangerous. Probably should check the hallway area fully before continuing...")
+            false
+        else
+            true
+
+
+
+/**
+  * Random shi
+  */
+object MiscContent:
+    val title = "Baldur's Cave 3"
+
+    def welcomeMessage =
+        "You enter the Iron Citadel. A heavy, rusted dwarven fortress built deep inside a mountain peak.\n" +
+        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it."
+
+    def goodbyeMessage(won: Boolean) =
+        if won then
+            "The heavy core just barely fits into your bag. You will finally be able to use the armor you found months ago! But first, you have to get out of here..."
+        else
+            "Stuck here for eternity?"
