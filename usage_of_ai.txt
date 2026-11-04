@@ -1,5 +1,13 @@
-Ai was used for inspiration and co-writing on room and item names + descriptions, AKA. thematic/lore content.
+Ai was used for inspiration and co-writing on
+  - room names
+  - item names
+  - item descriptions
+  - characters
+  - dialogue
+  AKA. thematic/lore content.
 
-Ai was NOT used for writing any code or creating gameplay mechanics.
+Ai was NOT used for writing ANY code or creating gameplay mechanics or systems.
+Ai was NOT used for creating the dungeon layout or map image.
 
-Ai was NOT used for creating the dungeon layout and map image.
+I'm an experienced programmer writing stuff like 3D game engines in C++ (by hand),
+so the code might look advanced for a student. Please do note that it still doesn't look ai generated.

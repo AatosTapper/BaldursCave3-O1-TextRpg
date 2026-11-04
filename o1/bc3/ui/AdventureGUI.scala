@@ -8,24 +8,10 @@ import o1.bc3.{GameContext, MiscContent}
 import java.awt.{Dimension, Insets, Point}
 import scala.language.adhocExtensions // enable extension of Swing classes
 
-////////////////// NOTE TO STUDENTS //////////////////////////
-// For the purposes of our course, it’s not necessary
-// that you understand or even look at the code in this file.
-//////////////////////////////////////////////////////////////
-
-/** Starts a GUI version of the Adventure game application in a separate window.
-  * (Cf. `startAdventureTextUI`.) The GUI reads its input from a text field and displays
-  * information about the game world in uneditable text areas.
-  *
-  * **NOTE TO STUDENTS: In this course, you don’t need to understand how this object works
-  * on the inside. It’s enough to know that you can use this file to start the program.** */
 @main def startAdventureGUI() =
     UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName)
 
     def top = new MainFrame:
-
-        // Access to the application’s internal logic:
-
         val game = GameContext()
         val player = game.player
 
@@ -35,12 +21,15 @@ import scala.language.adhocExtensions // enable extension of Swing classes
             editable = false
             wordWrap = true
             lineWrap = true
+            font = font.deriveFont(font.getSize2D + 4f)
         val turnOutput = new TextArea(8, 80):
             editable = false
             wordWrap = true
             lineWrap = true
+            font = font.deriveFont(font.getSize2D + 4f)
         val input = new TextField(40):
             minimumSize = preferredSize
+            font = font.deriveFont(font.getSize2D + 4f)
         this.listenTo(input.keys)
 
         // Events:
@@ -75,7 +64,7 @@ import scala.language.adhocExtensions // enable extension of Swing classes
         this.title = MiscContent.title
         this.updateInfo(MiscContent.welcomeMessage)
         this.location = Point(50, 50)
-        this.minimumSize = Dimension(200, 200)
+        this.minimumSize = Dimension(400, 400)
         this.pack()
         this.input.requestFocusInWindow()
 
@@ -105,5 +94,3 @@ import scala.language.adhocExtensions // enable extension of Swing classes
     given CanEqual[Key.Value, Key.Value] = CanEqual.derived
 
 end startAdventureGUI
-
-

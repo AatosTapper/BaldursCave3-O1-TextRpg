@@ -2,14 +2,20 @@ package o1.bc3
 
 
 /**
-  * This file the basic content/data of the game
+  * This file has the basic content/data of the game
   */
 
 
 object Items:
-    val adamantineCore = Item("adamantine core", "A rare power source for ancient constructs or legendary armor.")
-    val sturdyKey      = Item("key", "Seems useful...")
-
+    val adamantineCore  = Item("adamantine core", "A rare power source for ancient constructs or legendary armor.")
+    val sturdyKey       = Item("key", "Seems useful...")
+    val bookOfKnowledge = Item("book of knowledge",
+        "The book reads:\n" +
+        "    Wisdom for those who venture beneath the mountain.\n" +
+        "    1. The depths are unforgiving to those who wander blindly. Many a brave warrior has met their end not through a lack of strength, but through a lack of patience.\n" +
+        "    2. A keen eye is worth more than a sharp blade. Take note of your surroundings, for even the smallest detail may reveal something of importance.\n" +
+        "    3. Make use of what you carry, for a carefully chosen tool can accomplish what brute force cannot.\n" +
+        "    Remember, delver: the mountain yields its secrets to those who know where to look.")
 
 
 object NPCs:
@@ -26,12 +32,12 @@ object NPCs:
                 "You: Who are you?",
                 "Garn: Garn. I was a Rune-Keeper of this fortress, entrusted with guarding its most sacred chambers. Though, judging by what happened here, I cannot say I did a particularly good job.",
                 "You: What happened to this place?",
-                "Garn: Something awoke deep within the mountain. The halls were overrun, and our garrison fell one by one. I was ordered to protect the inner chambers, but I failed. I have been hiding here ever since.",
+                "Garn: We got attacked. The halls were overrun, and our garrison fell one by one. I was ordered to protect the inner chambers, but I failed. I have been hiding here ever since.",
                 "You: I'm looking for the Adamantine Core.",
                 "Garn: The Core? Then you intend to venture into the heart of this fortress? You have either remarkable courage or very little sense.",
                 "You: I could use some help getting there.",
                 "Garn: Perhaps... Perhaps this is my chance to set things right. I know these halls, and my runes can mend wounds as well as protect against harm. You won't have to face whatever lurks below alone.",
-                "Garn: Very well. I shall accompany you. This time, I will not abandon my post.",
+                "Garn: Very well. I shall accompany you and get revenge. This time, I will not abandon my post.",
             ), Scripts.garnJoinsYou)
         ));
 
@@ -138,6 +144,7 @@ object Rooms:
       * Items in rooms
       */
 
+    hallway.addItem(Items.bookOfKnowledge)
     keyRoom.addItem(Items.sturdyKey)
     vault.addItem(Items.adamantineCore)
 

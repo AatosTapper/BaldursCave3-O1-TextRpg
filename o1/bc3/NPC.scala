@@ -1,5 +1,8 @@
 package o1.bc3
 
+/**
+  * Represents a single dialogue occasion, with both sides' lines (you + npc)
+  */
 class DialogueSet(lines: Vector[String], onFinished: () => Unit = () => ()):
     private var currLine = 0
     private var onFinishCalled = false

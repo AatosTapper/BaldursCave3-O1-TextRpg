@@ -14,12 +14,11 @@ class Player(startingArea: Area, context: GameContext):
     private var currentLocation = startingArea
     private var quitCommandGiven = false
     private val items = Map[String, Item]()
+    private var firstItemPickUp = true
     var hasGarn = false
 
-    /** Determines if the player has indicated a desire to quit the game. */
     def hasQuit = this.quitCommandGiven
 
-    /** Returns the player’s current location. */
     def location = this.currentLocation
 
 
@@ -48,6 +47,10 @@ class Player(startingArea: Area, context: GameContext):
         currentLocation.removeItem(itemName) match
             case Some(item) =>
                 items += itemName -> item
+                if firstItemPickUp then
+                    firstItemPickUp = false
+                    context.roundEvents += Event(s"First item? Inspect it closer with: examine $itemName")
+                    context.roundEvents += Event(s"You can also check your inventory with: inventory")
                 s"You pick up the $itemName."
             case None =>
                 s"There is no $itemName here to pick up."
