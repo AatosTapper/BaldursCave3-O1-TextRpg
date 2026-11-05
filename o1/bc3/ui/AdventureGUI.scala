@@ -63,7 +63,7 @@ import scala.language.adhocExtensions // enable extension of Swing classes
         // Set up the GUI’s initial state:
         this.title = MiscContent.title
         this.updateInfo(MiscContent.welcomeMessage)
-        this.location = Point(50, 50)
+        this.location = Point(200, 200)
         this.minimumSize = Dimension(400, 400)
         this.pack()
         this.input.requestFocusInWindow()

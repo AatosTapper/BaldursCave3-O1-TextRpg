@@ -35,13 +35,13 @@ class Area(var name: String, var description: String, var sideNotes: String = ""
         neighbors ++= exits
 
     def fullDescription: String =
-        val exitList = "\n\nPaths available: " + this.neighbors.keys.mkString(", ")
+        val exitList = "\n\nPaths available:    " + this.neighbors.keys.mkString(",    ")
         this.description + s"\n\n$sideNotes" + getItemList + getNpcsList + exitList
 
     private def getItemList: String =
         if items.nonEmpty then
             var str = "\nItems in room:"
-            items.foreach((name, item) => str += s" $name")
+            items.foreach((name, item) => str += s"    $name")
             str
         else
             ""
@@ -49,7 +49,7 @@ class Area(var name: String, var description: String, var sideNotes: String = ""
     private def getNpcsList =
         if npcs.nonEmpty then
             var str = "\nCharacters in room:"
-            npcs.foreach((name, npc) => str += s" ${npc.name}")
+            npcs.foreach((name, npc) => str += s"    ${npc.name}")
             str
         else
             ""

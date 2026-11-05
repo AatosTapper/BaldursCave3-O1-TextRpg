@@ -2,24 +2,22 @@ package o1.bc3
 
 import scala.collection.mutable.Map
 
-/** A `Player` object represents a player character controlled by the real-life user
-  * of the program.
-  *
-  * A player object’s state is mutable: the player’s location and possessions can change,
-  * for instance.
-  *
-  * @param startingArea  the player’s initial location */
 class Player(startingArea: Area, context: GameContext):
 
-    private var currentLocation = startingArea
+    private var currentLocation  = startingArea
     private var quitCommandGiven = false
-    private val items = Map[String, Item]()
-    private var firstItemPickUp = true
-    var hasGarn = false
+    private val items            = Map[String, Item]()
+    private var firstItemPickUp  = true
+    var hasGarn                  = false
 
-    def hasQuit = this.quitCommandGiven
+    private var combatData: Option[combat.Character] = None
 
+    def hasQuit  = this.quitCommandGiven
     def location = this.currentLocation
+
+    def setCombatData(character: combat.Character) = combatData = Some(character)
+    // noinspection IllegalOptionGet
+    def getCombatData = combatData.get
 
 
     def inventory: String =
@@ -90,6 +88,7 @@ class Player(startingArea: Area, context: GameContext):
     def quit() =
         this.quitCommandGiven = true
         ""
+
 
     /** Returns a brief description of the player’s state, for debugging purposes. */
     override def toString = "Now at: " + this.location.name

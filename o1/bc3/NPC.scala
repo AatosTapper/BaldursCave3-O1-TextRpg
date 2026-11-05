@@ -21,7 +21,7 @@ class DialogueSet(lines: Vector[String], onFinished: () => Unit = () => ()):
             Some(lines(i))
 
 
-class NPC(val name: String, val description: String, dialogues: Vector[DialogueSet]):
+class NPC(val name: String, val description: String, val characterData: combat.Character, dialogues: Vector[DialogueSet]):
     private var currDialogue = 0
 
     /**

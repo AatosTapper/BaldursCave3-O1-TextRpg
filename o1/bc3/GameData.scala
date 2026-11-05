@@ -26,6 +26,7 @@ object NPCs:
     val garn: NPC = NPC("Garn", "An old but sturdy-looking dwarf, with a thick grey beard braided and bound with small iron rings. His face is weathered, bearing deep wrinkles and a long scar running across his left cheek. " +
         "He wears a suit of darkened dwarven armor, engraved with intricate runes that emit a faint blue glow. " +
         "Eyes hold the weariness of someone who has witnessed great loss.",
+        combat.Character(combat.CharacterClass.Cleric, combat.Armor.Medium(14)),
         Vector(
             DialogueSet(Vector(
                 "Garn: Hold! Another living soul? I thought I was the last one left in this cursed place.",
@@ -176,6 +177,7 @@ object Scripts:
         ContextProvider.get.player.location.removeNpc(NPCs.garn.name)
         ContextProvider.get.player.hasGarn = true
         ContextProvider.get.roundEvents += Event("Garn joined your party")
+        Rooms.companionRoom.description = MiscContent.companionRoomDesc2
 
     def barracksEnterWithoutGarn(): Boolean =
         // We want to make sure the player goes to get the companion first, or it'll be difficult
@@ -194,11 +196,18 @@ object MiscContent:
     val title = "Baldur's Cave 3"
 
     def welcomeMessage =
-        "You enter the Iron Citadel. A heavy, rusted dwarven fortress built deep inside a mountain peak.\n" +
-        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it."
+        "Welcome! This game can have quite a few commands, so any time you need help, just type in a random key (or simply press enter) and you'll see the available commands.\n" +
+        "When you see [something] within a command, it means that \"[something]\" is a variable parameter that you choose depending on the context."
+
+    def enterDungeonMessage =
+        "You have entered the Iron Citadel. A heavy, rusted dwarven fortress built deep inside a mountain peak.\n" +
+        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it.\n\n" +
+        "(Tip: After reading, press any key to see available actions)\n"
 
     def goodbyeMessage(won: Boolean) =
         if won then
             "The heavy core just barely fits into your bag. You will finally be able to use the armor you found months ago! But first, you have to get out of here..."
         else
             "Stuck here for eternity?"
+
+    val companionRoomDesc2 = "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, especially now that there's no-one sheltering here."

@@ -25,14 +25,14 @@ class DialogueState(context: GameContext) extends State:
 
 
     override def help: String =
-        "In dialogue, you are talking to a character.\n" +
+        "In dialogue.\n" +
         "Commands:\n" +
         "    [Enter]: continue dialogue\n" +
         "    exit: back to exploring\n"
 
     override def info: String =
         currNpc match
-            case Some(npc) => npc.name + "\n" + npc.description
+            case Some(npc) => npc.name + "\n" + npc.characterData + "\n\n" + npc.description
             case None => "No character to talk to (How are you even here???)"
 
 end DialogueState
