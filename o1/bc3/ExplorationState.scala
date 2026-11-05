@@ -22,6 +22,7 @@ class ExplorationState(context: GameContext) extends State:
         "    drop [item in inventory]\n" +
         "    examine [item in inventory]\n" +
         "    inventory\n" +
+        "    party\n" +
         "    talk [character name]\n" +
         "    rest\n" +
         "    quit\n"

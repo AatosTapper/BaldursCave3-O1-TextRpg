@@ -173,14 +173,13 @@ object Scripts:
 
     def garnJoinsYou() =
         ContextProvider.get.player.location.removeNpc(NPCs.garn.name)
-        ContextProvider.get.player.hasGarn = true
         ContextProvider.get.party.garnData = Some(NPCs.garn.characterData)
-        ContextProvider.get.roundEvents += Event("Garn joined your party")
+        ContextProvider.get.roundEvents += Event("Garn joined your party\n\nYou can inspect your party by using the command: party")
         Rooms.companionRoom.description = MiscContent.companionRoomDesc2
 
     def barracksEnterWithoutGarn(): Boolean =
         // We want to make sure the player goes to get the companion first, or it'll be difficult
-        if !ContextProvider.get.player.hasGarn then
+        if ContextProvider.get.party.garnData.isEmpty then
             ContextProvider.get.roundEvents += Event("This place seems dangerous. Probably should check the hallway area fully before continuing...")
             false
         else
@@ -195,15 +194,15 @@ object MiscContent:
     val title = "Baldur's Cave 3"
 
     def welcomeMessage =
-        "Welcome! This game can have quite a few commands, so any time you need help, just type in a random key (or simply press enter) and you'll see the available commands.\n\n" +
-        "When you see [something] within a command, it means that \"[something]\" is a variable parameter that you choose depending on the context.\n" +
+        "For starting players:\n" +
+        "This game can have quite a few commands, so any time you need help, just type in a random key (or simply press enter) and you'll see the available commands.\n\n" +
+        "In commands, \"[something]\" represents a context sensitive parameter.\n" +
         "Like this:        go [path] => go small door\n\n" +
         "Try pressing enter..."
 
     def enterDungeonMessage =
         "You have entered the Iron Citadel. A heavy, rusted dwarven fortress built deep inside a mountain peak.\n" +
-        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it.\n\n" +
-        "(Tip: After reading, press any key to see available actions)\n"
+        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it."
 
     def goodbyeMessage(won: Boolean) =
         if won then

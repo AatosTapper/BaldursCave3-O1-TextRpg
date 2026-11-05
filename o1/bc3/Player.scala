@@ -8,7 +8,6 @@ class Player(startingArea: Area, context: GameContext):
     private var quitCommandGiven = false
     private val items            = Map[String, Item]()
     private var firstItemPickUp  = true
-    var hasGarn                  = false
 
     private var combatData: Option[combat.Character] = None
 
