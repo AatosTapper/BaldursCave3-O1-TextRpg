@@ -94,4 +94,3 @@ class Player(startingArea: Area, context: GameContext):
     override def toString = "Now at: " + this.location.name
 
 end Player
-

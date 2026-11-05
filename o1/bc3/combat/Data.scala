@@ -1,13 +1,22 @@
 package o1.bc3.combat
 
-object PlayerClassIntroduction:
+object Explanations:
     val fighter = "Fighters rely primarily on Strength to deal physical damage. They are durable warriors who excel in close combat and can withstand significant punishment. A good choice for players who prefer straightforward combat and survivability."
     val wizard  = "Wizards use Intelligence to cast powerful spells. They can deal substantial magical damage and manipulate the battlefield, but are generally fragile and rely on their abilities to stay out of danger. A good choice for players who enjoy powerful magic and tactical decisions."
     val rogue   = "Rogues rely primarily on Dexterity to attack with precision and avoid danger. They specialize in quick attacks, exploiting enemy weaknesses, and evading incoming damage. A good choice for players who prefer agility and opportunistic combat."
+
+    val str = "STR (Strength):\nPrimary offensive stat for Fighters. Scales heavy melee weapon damage (swords, axes) and powers combat maneuvers like shoving or grappling enemies."
+    var dex = "DEX (Dexterity):\nPrimary offensive stat for Rogues. Scales ranged and finesse weapon damage, increases turn order priority (Initiative), and boosts dodge capability (Armor Class for Light/Medium armor)."
+    var con = "CON (Constitution):\nVital for all classes. Increases total Health Points (HP) and helps Wizards and Clerics pass Concentration checks to retain active spells when taking damage."
+    var int = "INT (Intelligence):\nPrimary spellcasting stat for Wizards. Directly raises spell attack accuracy and increases the difficulty for enemies attempting to resist Arcane spell DCs."
+    var wis = "WIS (Wisdom):\nPrimary spellcasting stat for Clerics. Dictates Divine spell accuracy and save DCs, while providing key defense against crowd-control effects (like enemy fear or charm spells)."
+    var cha = "CHA (Charisma):\nUtility defense stat for all classes. Powers resistance against spatial/displacement spells (Banishment, Plane Shift) and enables mid-combat social actions like intimidating enemies into fleeing."
+
+    var allStats = Vector("str" -> str, "dex" -> dex, "con" -> con, "int" -> int, "wis" -> wis, "cha" -> cha)
 
 
 object DefaultCharacters:
     def cleric(c: CharacterClass)  = new Character(c, Armor.Medium(14))
     def fighter(c: CharacterClass) = new Character(c, Armor.Heavy(17))
     def wizard(c: CharacterClass)  = new Character(c, Armor.None(10))
-    def rogue(c: CharacterClass)   = new Character(c, Armor.Light(12))
+    def rogue(c: CharacterClass)   = new Character(c, Armor.Light(11))

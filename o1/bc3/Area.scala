@@ -1,6 +1,7 @@
 package o1.bc3
 
 import scala.collection.mutable.Map
+import scala.collection.mutable.LinkedHashMap
 
 /** The class `Area` represents locations in a text adventure game world. A game world
   * consists of areas. In general, an “area” can be pretty much anything: a room, a building,
@@ -11,7 +12,8 @@ import scala.collection.mutable.Map
   * @param description  a basic description of the area (typically not including information about items) */
 class Area(var name: String, var description: String, var sideNotes: String = ""):
 
-    private val neighbors = Map[String, Path]()
+    // Paths should be shown in a certain order so normal Map isn't good for this
+    private val neighbors = LinkedHashMap[String, Path]()
     private val items     = Map[String, Item]()
     private val npcs      = Map[String, NPC]()
 

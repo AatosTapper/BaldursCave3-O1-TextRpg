@@ -17,12 +17,12 @@ import scala.language.adhocExtensions // enable extension of Swing classes
 
         // Components:
 
-        val infoDisplay = new TextArea(8, 80):
+        val infoDisplay = new TextArea(16, 80):
             editable = false
             wordWrap = true
             lineWrap = true
             font = font.deriveFont(font.getSize2D + 4f)
-        val turnOutput = new TextArea(8, 80):
+        val turnOutput = new TextArea(16, 80):
             editable = false
             wordWrap = true
             lineWrap = true
@@ -47,7 +47,7 @@ import scala.language.adhocExtensions // enable extension of Swing classes
         this.contents = new GridBagPanel:
             import scala.swing.GridBagPanel.Anchor.*
             import scala.swing.GridBagPanel.Fill
-            layout += Label("Info:")     -> Constraints(0, 0, 1, 1, 0, 1, NorthWest.id, Fill.None.id, Insets(8, 5, 5, 5), 0, 0)
+            layout += Label("Context:")  -> Constraints(0, 0, 1, 1, 0, 1, NorthWest.id, Fill.None.id, Insets(8, 5, 5, 5), 0, 0)
             layout += Label("Command:")  -> Constraints(0, 1, 1, 1, 0, 0, NorthWest.id, Fill.None.id, Insets(8, 5, 5, 5), 0, 0)
             layout += Label("Events:")   -> Constraints(0, 2, 1, 1, 0, 0, NorthWest.id, Fill.None.id, Insets(8, 5, 5, 5), 0, 0)
             layout += infoDisplay        -> Constraints(1, 0, 1, 1, 1, 1, NorthWest.id, Fill.Both.id, Insets(5, 5, 5, 5), 0, 0)

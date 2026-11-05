@@ -14,6 +14,7 @@ class GameContext:
 
     var state: State         = characterSelectState
     val player               = Player(Rooms.entrance, this)
+    val party                = Party()
     val roundEvents          = Buffer[Event]()
 
     def isComplete           = this.player.has(Items.adamantineCore.name)

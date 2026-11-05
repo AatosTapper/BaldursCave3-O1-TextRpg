@@ -9,13 +9,9 @@ package o1.bc3
 object Items:
     val adamantineCore  = Item("adamantine core", "A rare power source for ancient constructs or legendary armor.")
     val sturdyKey       = Item("key", "Seems useful...")
-    val bookOfKnowledge = Item("book of knowledge",
-        "The book reads:\n" +
-        "    Wisdom for those who venture beneath the mountain.\n" +
-        "    1. The depths are unforgiving to those who wander blindly. Many a brave warrior has met their end not through a lack of strength, but through a lack of patience.\n" +
-        "    2. A keen eye is worth more than a sharp blade. Take note of your surroundings, for even the smallest detail may reveal something of importance.\n" +
-        "    3. Make use of what you carry, for a carefully chosen tool can accomplish what brute force cannot.\n" +
-        "    Remember, delver: the mountain yields its secrets to those who know where to look.")
+    val bookOfKnowledge = Item("book of knowledge", MiscContent.bookOfKnowledgeContent)
+    val healthPotion    = Item("potion of healing", "When consumed, restores 2d4 + 2 HP")
+    val healthPotion2   = Item("potion of greater healing", "When consumed, restores 4d4 + 4 HP")
 
 
 object NPCs:
@@ -118,13 +114,13 @@ object Rooms:
     ))
 
     foundry.setNeighbors(Vector(
-        "heavy metal door" -> Path(barracks),
         "carved door"      -> Path(hallOfAncestors),
+        "heavy metal door" -> Path(barracks),
     ))
 
     runeChamber.setNeighbors(Vector(
-        "old door"       -> Path(barracks),
         "carved door"    -> Path(hallOfAncestors),
+        "old door"       -> Path(barracks),
     ))
 
     hallOfAncestors.setNeighbors(Vector(
@@ -145,9 +141,11 @@ object Rooms:
       * Items in rooms
       */
 
-    hallway.addItem(Items.bookOfKnowledge)
-    keyRoom.addItem(Items.sturdyKey)
-    vault.addItem(Items.adamantineCore)
+    hallway        .addItem(Items.bookOfKnowledge)
+    keyRoom        .addItem(Items.sturdyKey)
+    keyRoom        .addItem(Items.healthPotion)
+    vault          .addItem(Items.adamantineCore)
+    hallOfAncestors.addItem(Items.healthPotion2)
 
     /**
       *  Callbacks etc. in rooms
@@ -176,6 +174,7 @@ object Scripts:
     def garnJoinsYou() =
         ContextProvider.get.player.location.removeNpc(NPCs.garn.name)
         ContextProvider.get.player.hasGarn = true
+        ContextProvider.get.party.garnData = Some(NPCs.garn.characterData)
         ContextProvider.get.roundEvents += Event("Garn joined your party")
         Rooms.companionRoom.description = MiscContent.companionRoomDesc2
 
@@ -196,8 +195,10 @@ object MiscContent:
     val title = "Baldur's Cave 3"
 
     def welcomeMessage =
-        "Welcome! This game can have quite a few commands, so any time you need help, just type in a random key (or simply press enter) and you'll see the available commands.\n" +
-        "When you see [something] within a command, it means that \"[something]\" is a variable parameter that you choose depending on the context."
+        "Welcome! This game can have quite a few commands, so any time you need help, just type in a random key (or simply press enter) and you'll see the available commands.\n\n" +
+        "When you see [something] within a command, it means that \"[something]\" is a variable parameter that you choose depending on the context.\n" +
+        "Like this:        go [path] => go small door\n\n" +
+        "Try pressing enter..."
 
     def enterDungeonMessage =
         "You have entered the Iron Citadel. A heavy, rusted dwarven fortress built deep inside a mountain peak.\n" +
@@ -209,5 +210,13 @@ object MiscContent:
             "The heavy core just barely fits into your bag. You will finally be able to use the armor you found months ago! But first, you have to get out of here..."
         else
             "Stuck here for eternity?"
+
+    val bookOfKnowledgeContent =
+        "The book reads:\n" +
+        "    Wisdom for those who venture beneath the mountain.\n" +
+        "    1. The depths are unforgiving to those who wander blindly. Many a brave warrior has met their end through a lack of patience.\n" +
+        "    2. A keen eye is worth more than a sharp blade. Take note of your surroundings, even the smallest detail may reveal something of importance.\n" +
+        "    3. Make use of what you carry, a carefully chosen tool can accomplish what brute force cannot.\n" +
+        "    Remember, delver: the mountain yields its secrets to those who know where to look."
 
     val companionRoomDesc2 = "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, especially now that there's no-one sheltering here."

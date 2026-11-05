@@ -11,6 +11,7 @@ class ExplorationState(context: GameContext) extends State:
             case "examine"   => Some(context.player.examine(modifiers))
             case "inventory" => Some(context.player.inventory)
             case "talk"      => Some(context.player.talk(modifiers))
+            case "party"     => Some(context.party.description)
             case other       => None
 
     override def help: String =

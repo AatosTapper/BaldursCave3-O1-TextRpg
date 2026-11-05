@@ -19,12 +19,12 @@ case class Stats(
     def chaMod = modifier(cha)
 
     override def toString: String =
-        s"Str: $str  " +
-        s"Dex: $dex  " +
-        s"Con: $con  " +
-        s"Int: $int  " +
-        s"Wis: $wis  " +
-        s"Cha: $cha"
+        s"STR: $str  " +
+        s"DEX: $dex  " +
+        s"CON: $con  " +
+        s"INT: $int  " +
+        s"WIS: $wis  " +
+        s"CHA: $cha"
 
 
 // die = the plural of dice...
@@ -84,4 +84,6 @@ class Character(val characterClass: CharacterClass, val armor: Armor):
 
         lvl1Hp + lvl2And3Hp + conBonus
 
-    override def toString: String = characterClass.desc + s"\nHP: $hp/$maxHp  AC: $ac \n"
+    def statusDesc: String = s"HP: $hp/$maxHp  AC: $ac"
+
+    override def toString: String = characterClass.desc + "\n" + statusDesc + "\n"
