@@ -27,7 +27,6 @@ case class Stats(
         s"CHA: $cha"
 
 
-// die = the plural of dice...
 enum CharacterClass(val baseStats: Stats, val hitDie: Int, setupDefaultCharacter: CharacterClass => Character):
     case Cleric  extends CharacterClass(Stats(13, 10, 14, 8,  15, 12), hitDie = 8,  DefaultCharacters.cleric)
     case Fighter extends CharacterClass(Stats(15, 13, 14, 8,  12, 10), hitDie = 10, DefaultCharacters.fighter)
@@ -72,7 +71,9 @@ enum Armor(basePoints: Int, statContribution: Stats => Int):
   * Represents a combat entity that obeys DND rules (loosely...)
   * Every character is implicitly Level 3 to reduce complexity
   */
-class Character(val characterClass: CharacterClass, val armor: Armor):
+class Character(val characterClass: CharacterClass, val armor: Armor, abilites: Vector[Ability] = Vector[Ability]()):
+    private var effects  = Vector[Effect]()
+
     var stats = characterClass.baseStats
     var hp    = maxHp
     def ac    = armor.getAC(stats)
@@ -84,6 +85,39 @@ class Character(val characterClass: CharacterClass, val armor: Armor):
 
         lvl1Hp + lvl2And3Hp + conBonus
 
+    /**
+      * Every character runs this at the start of their turn
+      */
+    def tickTurn() =
+        def sieve(effect: Effect): Boolean =
+            effect.onUpdate(this)
+            if effect.tickTimer then
+                effect.onEnd(this)
+                false
+            else true
+
+        effects = effects.filter(sieve(_))
+
+    /**
+      * Get only the abilities that can be used right now
+      * Note: Doesn't guarantee that there exist valid targets,
+      *       only that this character is able to use the ability now
+      */
+    def getAvailableAbilities: Vector[Ability] =
+        abilites.filter(_.available(this))
+
+    /**
+      * Get every ability that this character knows
+      */
+    def getKnownAbilities = abilites
+
+    def addEffect(effect: Effect) =
+        effect.onBegin(this)
+        effects = effects :+ effect
+
+
     def statusDesc: String = s"HP: $hp/$maxHp  AC: $ac"
 
-    override def toString: String = characterClass.desc + "\n" + statusDesc + "\n"
+    override def toString: String =
+        characterClass.desc + "\n" + statusDesc + "\n\nAbilities:\n" +
+        abilites.foldLeft("")((curr, next) => curr + s"  - ${next.name} (${next.usagesInfo})\n        ${next.desc}\n\n")

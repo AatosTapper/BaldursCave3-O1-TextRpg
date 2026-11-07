@@ -202,7 +202,8 @@ object MiscContent:
 
     def enterDungeonMessage =
         "You have entered the Iron Citadel. A heavy, rusted dwarven fortress built deep inside a mountain peak.\n" +
-        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it."
+        "There is a valuable Adamantine Core hiding somewhere, and you would like to have it.\n\n" +
+        "You can always see available commands by just pressing enter or typing something random."
 
     def goodbyeMessage(won: Boolean) =
         if won then
@@ -213,9 +214,9 @@ object MiscContent:
     val bookOfKnowledgeContent =
         "The book reads:\n" +
         "    Wisdom for those who venture beneath the mountain.\n" +
-        "    1. The depths are unforgiving to those who wander blindly. Many a brave warrior has met their end through a lack of patience.\n" +
+        "    1. The depths are unforgiving to those who wander blindly. Many brave warriors have met their end through a lack of patience.\n" +
         "    2. A keen eye is worth more than a sharp blade. Take note of your surroundings, even the smallest detail may reveal something of importance.\n" +
         "    3. Make use of what you carry, a carefully chosen tool can accomplish what brute force cannot.\n" +
         "    Remember, delver: the mountain yields its secrets to those who know where to look."
 
-    val companionRoomDesc2 = "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, especially now that there's no-one sheltering here."
+    val companionRoomDesc2 = "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, no wonder Garn took shelter here."

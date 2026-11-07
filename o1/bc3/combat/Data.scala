@@ -15,8 +15,34 @@ object Explanations:
     var allStats = Vector("str" -> str, "dex" -> dex, "con" -> con, "int" -> int, "wis" -> wis, "cha" -> cha)
 
 
+/**
+  * Factory functions to initialize a default instnce of a specific class
+  */
 object DefaultCharacters:
-    def cleric(c: CharacterClass)  = new Character(c, Armor.Medium(14))
-    def fighter(c: CharacterClass) = new Character(c, Armor.Heavy(17))
-    def wizard(c: CharacterClass)  = new Character(c, Armor.None(10))
-    def rogue(c: CharacterClass)   = new Character(c, Armor.Light(11))
+    def cleric(c: CharacterClass)  = new Character(c, Armor.Medium(14), Abilities.cleric)
+    def fighter(c: CharacterClass) = new Character(c, Armor.Heavy(17),  Abilities.fighter)
+    def wizard(c: CharacterClass)  = new Character(c, Armor.None(10),   Abilities.wizard)
+    def rogue(c: CharacterClass)   = new Character(c, Armor.Light(11),  Abilities.rogue)
+
+
+object Abilities:
+    def healingRune   = HealingRune()
+    def runicBinding  = RunicBinding()
+    def sacredFlame   = SacredFlame()
+
+    def powerStrike   = PowerStrike()
+    def shieldBash    = ShieldBash()
+    def secondWind    = SecondWind()
+
+    def arcaneBolt    = ArcaneBolt()
+    def frostBind     = FrostBind()
+    def fireburst     = Fireburst()
+
+    def feint         = Feint()
+    def evasiveRoll   = EvasiveRoll()
+    def poisonedBlade = PoisonedBlade()
+
+    def cleric  = Vector[Ability](healingRune, runicBinding, sacredFlame)
+    def fighter = Vector[Ability](powerStrike, shieldBash, secondWind)
+    def wizard  = Vector[Ability](arcaneBolt, frostBind, fireburst)
+    def rogue   = Vector[Ability](feint, evasiveRoll, poisonedBlade)

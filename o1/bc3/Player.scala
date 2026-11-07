@@ -31,13 +31,16 @@ class Player(startingArea: Area, context: GameContext):
             case Some(item) =>
                 currentLocation.addItem(item)
                 s"You drop the $itemName"
-            case None    => "You don't have that!"
+            case None => "You don't have that!"
 
 
     def examine(itemName: String) =
         items.get(itemName) match
             case Some(item) => s"You look closely at the $itemName.\n" + item.description
-            case None       => "If you want to examine something, you need to pick it up first."
+            case None =>
+                location.getItem(itemName) match
+                    case Some(item) => s"You go check out the $itemName.\n" + item.description + "\n\nYou put it back to its original place."
+                    case None => s"There's no $itemName to inspect."
 
 
     def get(itemName: String): String =
@@ -67,14 +70,14 @@ class Player(startingArea: Area, context: GameContext):
         else if msg.nonEmpty then
             msg
         else
-            s"You can't go through $direction."
+            s"Path \"$direction\" doesn't exist...\n\nIf you intended to go somewhere, just write:\n    go [path name]"
 
 
     def talk(npcName: String) =
         def startDialogue(npc: NPC) =
             context.dialogueState.startDialogue(npc)
             context.state = context.dialogueState
-            s"Started talking to ${npc.name}"
+            s"Started talking to ${npc.name}. Press Enter to continue."
 
         location.getNpc(npcName) match
             case Some(npc) => startDialogue(npc)

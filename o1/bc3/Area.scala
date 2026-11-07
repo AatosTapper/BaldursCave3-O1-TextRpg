@@ -21,6 +21,7 @@ class Area(var name: String, var description: String, var sideNotes: String = ""
 
     def addItem(item: Item): Unit = items += item.name -> item
     def removeItem(itemName: String) = items.remove(itemName)
+    def getItem(itemName: String): Option[Item] = items.get(itemName.toLowerCase)
     def containsItem(itemName: String): Boolean = items.exists(_._1 == itemName)
 
     def addNpc(npc: NPC): Unit = npcs += npc.name.toLowerCase -> npc

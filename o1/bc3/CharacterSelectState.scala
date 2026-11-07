@@ -1,12 +1,12 @@
 package o1.bc3
 
 class CharacterSelectState(context: GameContext) extends State:
-    val playerClasses = Vector(combat.CharacterClass.Fighter, combat.CharacterClass.Wizard, combat.CharacterClass.Rogue)
-    var selected: Option[combat.Character] = None
+    private val playerClasses = Vector(combat.CharacterClass.Fighter, combat.CharacterClass.Wizard, combat.CharacterClass.Rogue)
+    private var selected: Option[combat.Character] = None
 
 
     override protected def handleCmd(verb: String, modifiers: String): Option[String] =
-        verb match {
+        verb match
             case "fighter" => Some(combat.CharacterClass.Fighter.toString + "\n\n" + combat.Explanations.fighter)
             case "wizard"  => Some(combat.CharacterClass.Wizard.toString  + "\n\n" + combat.Explanations.wizard)
             case "rogue"   => Some(combat.CharacterClass.Rogue.toString   + "\n\n" + combat.Explanations.rogue)
@@ -15,7 +15,6 @@ class CharacterSelectState(context: GameContext) extends State:
             case "no"      => cancelSelect
             case "what"    => Some(infoForNoobies(modifiers))
             case other     => None
-        }
 
 
     override def help: String =
@@ -28,9 +27,7 @@ class CharacterSelectState(context: GameContext) extends State:
 
     override def info: String =
         selected match
-            case Some(c) =>
-                "Do you want to select?\n\n" +
-                c.toString + "\nyes/no\n"
+            case Some(c) => c.toString
             case None =>
                 "Select character class: \n" +
                 playerClasses.map(c => s"        ${c.name}\n").mkString("")
@@ -40,7 +37,7 @@ class CharacterSelectState(context: GameContext) extends State:
         playerClasses.find(_.name.toLowerCase == name) match
             case Some(c) =>
                 selected = Some(c.defaultCharacter)
-                "Selecting character..."
+                s"Do you want to select $name?\n(yes/no)"
             case None => s"$name is not a valid class."
 
 
@@ -61,10 +58,10 @@ class CharacterSelectState(context: GameContext) extends State:
                 Some("Selection cancelled")
             case None => None
 
+
     private def infoForNoobies(arg: String): String =
-        combat.Explanations.allStats.find(_._1 == arg.toLowerCase) match {
+        combat.Explanations.allStats.find(_._1 == arg.toLowerCase) match
             case Some(name, exp) => exp
             case None => "Invalid stat name"
-        }
 
 end CharacterSelectState
