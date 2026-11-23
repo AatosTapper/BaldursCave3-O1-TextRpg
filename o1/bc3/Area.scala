@@ -19,15 +19,17 @@ class Area(var name: String, var description: String, var sideNotes: String = ""
 
     val onEnter = Delegate()
 
-    def addItem(item: Item): Unit = items += item.name -> item
-    def removeItem(itemName: String) = items.remove(itemName)
+    def addItem(item: Item): Unit               = items += item.name -> item
+    def removeItem(itemName: String)            = items.remove(itemName)
     def getItem(itemName: String): Option[Item] = items.get(itemName.toLowerCase)
     def containsItem(itemName: String): Boolean = items.exists(_._1 == itemName)
 
-    def addNpc(npc: NPC): Unit = npcs += npc.name.toLowerCase -> npc
-    def removeNpc(npcName: String) = npcs.remove(npcName.toLowerCase)
-    def getNpc(npcName: String): Option[NPC] = npcs.get(npcName.toLowerCase)
-    def containsNpc(npcName: String): Boolean = npcs.exists(_._1 == npcName.toLowerCase)
+    def addNpc(npc: NPC): Unit                      = npcs += npc.name.toLowerCase -> npc
+    def removeNpc(npcName: String)                  = npcs.remove(npcName.toLowerCase)
+    def getNpc(npcName: String): Option[NPC]        = npcs.get(npcName.toLowerCase)
+    def containsNpc(npcName: String): Boolean       = npcs.exists(_._1 == npcName.toLowerCase)
+    def hostileCombatNpcs: Vector[combat.Character] = npcs.map((name, npc) => npc.characterData).filter(_.isBadGuy).toVector
+    def removeDeadNpcs(): Unit                      = npcs.filterInPlace((name, npc) => npc.characterData.isAlive)
 
     def neighbor(direction: String) = neighbors.get(direction)
 

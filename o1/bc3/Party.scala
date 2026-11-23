@@ -7,6 +7,8 @@ class Party:
     var playerData: Option[combat.Character] = None
     var garnData:   Option[combat.Character] = None
 
+    def asVector: Vector[combat.Character] = Vector(playerData, garnData).flatten
+
     def description: String =
         def characterDesc(name: String, c: combat.Character): String =
             s"    $name:\n        ${c.characterClass}\n        ${c.statusDesc}\n\n"

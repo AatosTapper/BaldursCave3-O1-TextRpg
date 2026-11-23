@@ -10,6 +10,7 @@ class ExplorationState(context: GameContext) extends State:
             case "drop"      => Some(context.player.drop(modifiers))
             case "examine"   => Some(context.player.examine(modifiers))
             case "inventory" => Some(context.player.inventory)
+            case "use"       => Some(context.player.use(modifiers))
             case "talk"      => Some(context.player.talk(modifiers))
             case "party"     => Some(context.party.description)
             case other       => None
@@ -22,6 +23,7 @@ class ExplorationState(context: GameContext) extends State:
         "    drop [item in inventory]\n" +
         "    examine [item in inventory]\n" +
         "    inventory\n" +
+        "    use [item in inventory]\n" +
         "    party\n" +
         "    talk [character name]\n" +
         "    rest\n" +

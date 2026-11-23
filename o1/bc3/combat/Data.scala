@@ -19,10 +19,10 @@ object Explanations:
   * Factory functions to initialize a default instnce of a specific class
   */
 object DefaultCharacters:
-    def cleric(c: CharacterClass)  = new Character(c, Armor.Medium(14), Abilities.cleric)
-    def fighter(c: CharacterClass) = new Character(c, Armor.Heavy(17),  Abilities.fighter)
-    def wizard(c: CharacterClass)  = new Character(c, Armor.None(10),   Abilities.wizard)
-    def rogue(c: CharacterClass)   = new Character(c, Armor.Light(11),  Abilities.rogue)
+    def cleric(c: CharacterClass)  = new Character("You", c, Armor.Medium(14), placeholderTakeTurnProc, false, Abilities.cleric)
+    def fighter(c: CharacterClass) = new Character("You", c, Armor.Heavy(17),  placeholderTakeTurnProc, false, Abilities.fighter)
+    def wizard(c: CharacterClass)  = new Character("You", c, Armor.None(10),   placeholderTakeTurnProc, false, Abilities.wizard)
+    def rogue(c: CharacterClass)   = new Character("You", c, Armor.Light(11),  placeholderTakeTurnProc, false, Abilities.rogue)
 
 
 object Abilities:
@@ -46,3 +46,7 @@ object Abilities:
     def fighter = Vector[Ability](powerStrike, shieldBash, secondWind)
     def wizard  = Vector[Ability](arcaneBolt, frostBind, fireburst)
     def rogue   = Vector[Ability](feint, evasiveRoll, poisonedBlade)
+
+
+private def placeholderTakeTurnProc(ctx: TurnContext): String =
+    "CHARACTER TAKE TURN NOT IMPLEMENTED\n"

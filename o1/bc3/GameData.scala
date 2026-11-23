@@ -10,8 +10,17 @@ object Items:
     val adamantineCore  = Item("adamantine core", "A rare power source for ancient constructs or legendary armor.")
     val sturdyKey       = Item("key", "Seems useful...")
     val bookOfKnowledge = Item("book of knowledge", MiscContent.bookOfKnowledgeContent)
-    val healthPotion    = Item("potion of healing", "When consumed, restores 2d4 + 2 HP")
+    val healthPotion    = Item("potion of healing", "When consumed, restores 2d4 + 2 HP", Some(useHealthPotion))
     val healthPotion2   = Item("potion of greater healing", "When consumed, restores 4d4 + 4 HP")
+
+
+    private def useHealthPotion(character: combat.Character): Unit =
+        val amount =  character.applyHp(2 * combat.D4.roll + 2)
+        ContextProvider.get.roundEvents += Event(s"${character.name} healed ${amount}HP")
+
+    private def useGreaterHealthPotion(character: combat.Character): Unit =
+        val amount = character.applyHp(4 * combat.D4.roll + 4)
+        ContextProvider.get.roundEvents += Event(s"${character.name} healed ${amount}HP")
 
 
 object NPCs:
@@ -22,7 +31,7 @@ object NPCs:
     val garn: NPC = NPC("Garn", "An old but sturdy-looking dwarf, with a thick grey beard braided and bound with small iron rings. His face is weathered, bearing deep wrinkles and a long scar running across his left cheek. " +
         "He wears a suit of darkened dwarven armor, engraved with intricate runes that emit a faint blue glow. " +
         "Eyes hold the weariness of someone who has witnessed great loss.",
-        combat.Character(combat.CharacterClass.Cleric, combat.Armor.Medium(14)),
+        combat.Character("Garn", combat.CharacterClass.Cleric, combat.Armor.Medium(14), Scripts.garnCombatTakeTurn, false),
         Vector(
             DialogueSet(Vector(
                 "Garn: Hold! Another living soul? I thought I was the last one left in this cursed place.",
@@ -37,6 +46,9 @@ object NPCs:
                 "Garn: Very well. I shall accompany you and get revenge. This time, I will not abandon my post.",
             ), Scripts.garnJoinsYou)
         ));
+
+    val easyEnemy1: NPC = NPC("Bomboclat", "Small enemy", combat.Character("Bomboclat", combat.CharacterClass.Rogue, combat.Armor.Light(11), Scripts.smallEnemyAi, true, combat.Abilities.rogue))
+    val easyEnemy2: NPC = NPC("Your mom", "Small enemy", combat.Character("Your mom", combat.CharacterClass.Fighter, combat.Armor.Heavy(16), Scripts.smallEnemyAi, true, combat.Abilities.wizard))
 
 
 
@@ -60,8 +72,7 @@ object Rooms:
     // Basic encounter
     val barracks = Area(
         "The Barracks",
-        "A large communal sleeping chamber where dwarven soldiers once rested between shifts. Rows of stone beds and rusted weapon racks remain, while the room itself shows signs of a violent struggle.",
-        "You hear a faint growl, almost as if there is someone (or something) here...")
+        "A large communal sleeping chamber where dwarven soldiers once rested between shifts. Rows of stone beds and rusted weapon racks remain, while the room itself shows signs of a violent struggle.")
 
     // Harder encounter left
     val foundry = Area(
@@ -108,8 +119,8 @@ object Rooms:
     companionRoom.setNeighbor("small door", Path(hallway))
 
     barracks.setNeighbors(Vector(
-        "heavy metal door" -> Path(foundry),
-        "old door"         -> Path(runeChamber),
+        "heavy metal door" -> Path(foundry, "You see enemies aproaching...", Scripts.doorCombatTrigger),
+        "old door"         -> Path(runeChamber, "You see enemies aproaching...", Scripts.doorCombatTrigger),
         "sturdy door"      -> Path(hallway, "Sturdy door is locked!", () => Scripts.keyOpenCond(Items.sturdyKey))
     ))
 
@@ -154,7 +165,11 @@ object Rooms:
     companionRoom.onEnter.register(Scripts.companionRoomOnEnter)
     companionRoom.addNpc(NPCs.garn)
 
+    barracks.onEnter.register(Scripts.barracksEnterWithEnemies)
     barracks.onEnter.register(Scripts.barracksEnterWithoutGarn)
+
+    barracks.addNpc(NPCs.easyEnemy1)
+    barracks.addNpc(NPCs.easyEnemy2)
 
 
 /**
@@ -177,6 +192,13 @@ object Scripts:
         ContextProvider.get.roundEvents += Event("Garn joined your party\n\nYou can inspect your party by using the command: party")
         Rooms.companionRoom.description = MiscContent.companionRoomDesc2
 
+    def barracksEnterWithEnemies(): Boolean =
+        if ContextProvider.get.player.location.hostileCombatNpcs.nonEmpty then
+            ContextProvider.get.roundEvents += Event("You hear a faint growl, there seems to be something here...")
+            false
+        else
+            true
+
     def barracksEnterWithoutGarn(): Boolean =
         // We want to make sure the player goes to get the companion first, or it'll be difficult
         if ContextProvider.get.party.garnData.isEmpty then
@@ -185,6 +207,22 @@ object Scripts:
         else
             true
 
+    /**
+      * Trigger combat if trying to walk through a marked door with hostile npcs in current room
+      */
+    def doorCombatTrigger(): Boolean =
+        val hostiles = ContextProvider.get.player.location.hostileCombatNpcs
+        if hostiles.nonEmpty then
+            ContextProvider.get.combatState.encounter = Some(combat.Encounter(ContextProvider.get.party.asVector ++ hostiles))
+            ContextProvider.get.state = ContextProvider.get.combatState
+            false
+        else true
+
+    def garnCombatTakeTurn(combatCtx: combat.TurnContext): String =
+        "Garn took turn"
+
+    def smallEnemyAi(combatCtx: combat.TurnContext): String =
+        "Enemy took a turn"
 
 
 /**
@@ -219,4 +257,5 @@ object MiscContent:
         "    3. Make use of what you carry, a carefully chosen tool can accomplish what brute force cannot.\n" +
         "    Remember, delver: the mountain yields its secrets to those who know where to look."
 
-    val companionRoomDesc2 = "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, no wonder Garn took shelter here."
+    val companionRoomDesc2 =
+        "A small dwarven guardroom branching off the main passage, once used by the fortress's sentries during their shifts. Its thick stone walls have kept it relatively intact, though deep claw marks and signs of a desperate struggle remain. The room is unusually quiet, no wonder Garn took shelter here."

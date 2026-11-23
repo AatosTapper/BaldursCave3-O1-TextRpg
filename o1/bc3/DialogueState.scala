@@ -8,7 +8,7 @@ class DialogueState(context: GameContext) extends State:
     def startDialogue(npc: NPC) =
         currNpc = Some(npc)
         if npc.isDone then
-            endMessage = npc.name + " has nothing to say"
+            endMessage = npc.name + " is silent"
         else
             endMessage = "Dialogue ended"
 

@@ -58,6 +58,17 @@ class Player(startingArea: Area, context: GameContext):
 
     def has(itemName: String): Boolean = items.exists(_._1 == itemName)
 
+    def use(itemName: String): String =
+        items.get(itemName) match
+            case Some(item) =>
+                item.onUse match
+                    case Some(callback) =>
+                        callback(getCombatData)
+                        items.remove(itemName)
+                        s"Used item ${item.name}."
+                    case None => s"${item.name} can't be used."
+            case None => s"$itemName isn't in your inventory."
+
 
     def go(direction: String) =
         val path = location.neighbor(direction)

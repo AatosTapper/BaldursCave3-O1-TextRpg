@@ -71,12 +71,20 @@ enum Armor(basePoints: Int, statContribution: Stats => Int):
   * Represents a combat entity that obeys DND rules (loosely...)
   * Every character is implicitly Level 3 to reduce complexity
   */
-class Character(val characterClass: CharacterClass, val armor: Armor, abilites: Vector[Ability] = Vector[Ability]()):
+class Character(
+    val name:           String,
+    val characterClass: CharacterClass,
+    val armor:          Armor,
+    var takeTurn:       TurnContext => String,
+    val isBadGuy:       Boolean,
+    abilites:           Vector[Ability] = Vector[Ability]()):
+
     private var effects  = Vector[Effect]()
 
-    var stats = characterClass.baseStats
-    var hp    = maxHp
-    def ac    = armor.getAC(stats)
+    var stats   = characterClass.baseStats
+    var hp      = maxHp
+    def ac      = armor.getAC(stats)
+    def isAlive = hp > 0
 
     def maxHp: Int =
         val lvl1Hp     = characterClass.hitDie
@@ -86,9 +94,18 @@ class Character(val characterClass: CharacterClass, val armor: Armor, abilites: 
         lvl1Hp + lvl2And3Hp + conBonus
 
     /**
+      * Adds the given amount (positive or negative) to curr hp and returns the delta
+      */
+    def applyHp(amount: Int): Int =
+        val oldHp = hp
+        hp = math.min(math.max(hp + amount, 0), maxHp)
+        hp - oldHp
+
+
+    /**
       * Every character runs this at the start of their turn
       */
-    def tickTurn() =
+    def startTurn() =
         def sieve(effect: Effect): Boolean =
             effect.onUpdate(this)
             if effect.tickTimer then

@@ -11,6 +11,7 @@ class GameContext:
     val characterSelectState = CharacterSelectState(this)
     val explorationState     = ExplorationState(this)
     val dialogueState        = DialogueState(this)
+    val combatState          = CombatState(this)
 
     var state: State         = characterSelectState
     val player               = Player(Rooms.entrance, this)
