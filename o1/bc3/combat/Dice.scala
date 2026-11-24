@@ -5,7 +5,7 @@ import scala.util.Random
 trait Dice(size: Int):
     private val rand = Random()
 
-    def roll: Int = rand.nextInt(size)
+    def roll: Int = 1 + rand.nextInt(size)
     def rollAdvantage = math.max(roll, roll)
     def rollDisadvantage = math.min(roll, roll)
 
@@ -17,3 +17,17 @@ object D10 extends Dice(10)
 object D12 extends Dice(12)
 object D16 extends Dice(16)
 object D20 extends Dice(20)
+
+
+object Rules:
+    val proficiency = 2
+
+    def spellSaveDC(caster: Character, castingStat: Stats => Int): Int =
+        8 + proficiency + castingStat(caster.stats)
+
+    def savingThrow(target: Character, statName: String, stat: Stats => Int, dc: Int): (Boolean, String) =
+        val roll  = D20.roll
+        val total = roll + stat(target.stats)
+        val saved = total >= dc
+        val text  = s"${target.name} makes a $statName save: $roll + ${stat(target.stats)} = $total vs DC $dc"
+        (saved, text)

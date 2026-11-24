@@ -8,28 +8,56 @@ import scala.collection.mutable.Buffer
 class GameContext:
     ContextProvider.optContext = this
 
-    val characterSelectState = CharacterSelectState(this)
+    var characterSelectState = CharacterSelectState(this)
     val explorationState     = ExplorationState(this)
     val dialogueState        = DialogueState(this)
     val combatState          = CombatState(this)
+    val playerTurnState      = PlayerTurnState(this)
+    val playerDiedState      = PlayerDiedState(this)
 
     var state: State         = characterSelectState
-    val player               = Player(Rooms.entrance, this)
-    val party                = Party()
-    val roundEvents          = Buffer[Event]()
+    var player               = Player(Rooms.entrance, this)
+    var party                = Party()
+    var roundEvents          = Buffer[Event]()
 
-    def isComplete           = this.player.has(Items.adamantineCore.name)
-    def isOver               = this.isComplete || this.player.hasQuit
+
+    def reset(): Unit =
+        characterSelectState = CharacterSelectState(this)
+
+        state  = characterSelectState
+        player = Player(Rooms.entrance, this)
+        party  = Party()
+        roundEvents.clear()
+
+    /**
+      * These two are remains from the old Adventure project, honestly it designed these quite poorly
+      * (like isComplete vs isOver disctinction is bullshit and AdventureGUI was convoluted af)
+      * but I didn't want to change them since the stuff somewhat works now
+      */
+    def isComplete = this.player.has(Items.adamantineCore.name)
+    def isOver     = this.isComplete || this.player.hasQuit
+
+
+    def playerDied: Boolean =
+        party.playerData match
+            case Some(combatData) => !combatData.isAlive
+            case None             => false
 
     def runTurn(command: String): String =
         val outcomeReport = state.execute(command)
         val events = "\n" + roundEvents.mkString("\n")
         roundEvents.clear()
-        outcomeReport.getOrElse(state.help) + events
+
+        val report = outcomeReport.getOrElse(state.help) + events
+
+        if playerDied then
+            state = playerDiedState
+            report + "\n\nYou have died. A new adventure begins...\n\n"
+        else
+            report
+
 
     def getCurrInfo: String = state.info
-
-end GameContext
 
 
 //noinspection IllegalNull

@@ -6,15 +6,18 @@ class Player(startingArea: Area, context: GameContext):
 
     private var currentLocation  = startingArea
     private var quitCommandGiven = false
-    private val items            = Map[String, Item]()
     private var firstItemPickUp  = true
+    val         items            = Map[String, Item]()
 
     private var combatData: Option[combat.Character] = None
 
     def hasQuit  = this.quitCommandGiven
     def location = this.currentLocation
 
-    def setCombatData(character: combat.Character) = combatData = Some(character)
+    def setCombatData(character: combat.Character) =
+        character.takeTurn = startCombatTurn
+        combatData = Some(character)
+
     // noinspection IllegalOptionGet
     def getCombatData = combatData.get
 
@@ -63,9 +66,9 @@ class Player(startingArea: Area, context: GameContext):
             case Some(item) =>
                 item.onUse match
                     case Some(callback) =>
-                        callback(getCombatData)
+                        val msg = callback(getCombatData)
                         items.remove(itemName)
-                        s"Used item ${item.name}."
+                        s"Used item ${item.name}.\n $msg"
                     case None => s"${item.name} can't be used."
             case None => s"$itemName isn't in your inventory."
 
@@ -95,15 +98,20 @@ class Player(startingArea: Area, context: GameContext):
             case None => "No-one to talk to..."
 
 
-    def rest() = "You rest for a while. Better get a move on, though."
-
+    def rest() =
+        context.party.asVector.foreach(c => c.hp = c.maxHp)
+        "You rest for a while. Full health was recovered."
 
     def quit() =
         this.quitCommandGiven = true
         ""
 
 
-    /** Returns a brief description of the player’s state, for debugging purposes. */
+    def startCombatTurn(turnContext: combat.TurnContext): String =
+        context.playerTurnState.turnContext = Some(turnContext)
+        context.state = context.playerTurnState
+        "\n" + context.playerTurnState.help
+
     override def toString = "Now at: " + this.location.name
 
 end Player

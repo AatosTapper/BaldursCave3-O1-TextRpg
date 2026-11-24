@@ -6,14 +6,17 @@ class CombatState(context: GameContext) extends State:
     override protected def handleCmd(verb: String, modifiers: String): Option[String] =
         verb match
             case ""     => tick()
-            case "flee" => // Dev shortcut for testing, if you can read this, i forgot to remove it
+            case "devexit" => // Dev shortcut for testing, if you can read this, i forgot to remove it
                 handleCombatEnd()
-                Some("Escaped combat. Enemies may remain.")
+                Some("Dev devexit")
+            case "killall" =>
+                encounter.foreach(_.devKillAllEnemies())
+                Some("Dev killall")
             case other  => None
 
 
     override def help: String =
-        "In combat\n" +
+        "In combat.\n" +
         "Commands:\n" +
         "    [Enter]: next turn\n"
 
@@ -27,10 +30,13 @@ class CombatState(context: GameContext) extends State:
     private def tick(): Option[String] =
         encounter match
             case Some(enc) =>
-                val result = enc.tick()
                 if enc.ended then
                     handleCombatEnd()
-                Some(result)
+                    Some("Combat ended")
+                else
+                    val result = enc.tick()
+                    if enc.ended then handleCombatEnd()
+                    Some(result)
             case None => None
 
     private def handleCombatEnd() =

@@ -31,5 +31,3 @@ class ExplorationState(context: GameContext) extends State:
 
     override def info: String =
         "--- " + context.player.location.name + " ---\n\n" +  context.player.location.fullDescription
-
-end ExplorationState

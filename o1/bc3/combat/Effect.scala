@@ -14,6 +14,4 @@ trait Effect(val name: String, val desc: String, durationTurns: Int):
     def onUpdate(target: Character): Unit = ()
     def onEnd(target: Character): Unit = ()
 
-    // TODO: effects have to be able to do stuff like restrict actions or modify dice rolls, Fuh
-
 end Effect

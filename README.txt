@@ -14,3 +14,8 @@ On AI:
     AI was used for inspiration and co-writing on in-game text AKA. thematic/lore content.
     AI was NOT used for writing ANY code or creating gameplay mechanics or systems.
     AI was NOT used for creating the dungeon layout or map image.
+
+
+Additional notes:
+    Almost the whole turn based combat system was done in one day (~5h straight grind) so stuff like PlayerTurnState, Encounter
+    and combat.Character may be a bit messy. A lot of this was also due to the original Adventure assignment's shitty architecture

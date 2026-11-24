@@ -19,12 +19,31 @@ object Explanations:
   * Factory functions to initialize a default instnce of a specific class
   */
 object DefaultCharacters:
-    def cleric(c: CharacterClass)  = new Character("You", c, Armor.Medium(14), placeholderTakeTurnProc, false, Abilities.cleric)
-    def fighter(c: CharacterClass) = new Character("You", c, Armor.Heavy(17),  placeholderTakeTurnProc, false, Abilities.fighter)
-    def wizard(c: CharacterClass)  = new Character("You", c, Armor.None(10),   placeholderTakeTurnProc, false, Abilities.wizard)
-    def rogue(c: CharacterClass)   = new Character("You", c, Armor.Light(11),  placeholderTakeTurnProc, false, Abilities.rogue)
+    def cleric(c: CharacterClass)  = new Character("You", c, Armor.Medium(14), Weapons.mace,      placeholderTakeTurnProc, false, Abilities.cleric)
+    def fighter(c: CharacterClass) = new Character("You", c, Armor.Heavy(17),  Weapons.longsword, placeholderTakeTurnProc, false, Abilities.fighter)
+    def wizard(c: CharacterClass)  = new Character("You", c, Armor.None(10),   Weapons.dagger,    placeholderTakeTurnProc, false, Abilities.wizard)
+    def rogue(c: CharacterClass)   = new Character("You", c, Armor.Light(11),  Weapons.rapier,    placeholderTakeTurnProc, false, Abilities.rogue)
 
 
+object Weapons:
+    // Player weapons, descriptions are more informative
+    val mace          = Weapon("Mace",             "Damage: 1d6 + Strength modifier",                () => D6.roll,  _.strMod)
+    val longsword     = Weapon("Longsword",        "Damage: 1d8 + Strength modifier",                () => D8.roll,  _.strMod)
+    val dagger        = Weapon("Dagger",           "Damage: 1d4 + Dexterity modifier",               () => D4.roll,  _.dexMod)
+    val rapier        = Weapon("Rapier",           "Damage: 1d8 + Dexterity modifier",               () => D8.roll,  _.dexMod)
+
+    // Enemy weapons
+    val shortsword    = Weapon("Rusty shortsword", "A notched goblin blade. 1d6 + DEX",              () => D6.roll,  _.dexMod)
+    val slagFists     = Weapon("Slag fists",       "Molten-cored fists of scrap iron. 1d8 + STR",    () => D8.roll,  _.strMod)
+    val emberTouch    = Weapon("Ember touch",      "A searing touch of living flame. 1d6 + DEX",     () => D6.roll,  _.dexMod)
+    val arcaneLash    = Weapon("Arcane lash",      "A whip of crackling rune-light. 1d6 + DEX",      () => D6.roll,  _.dexMod)
+    val wardenHalberd = Weapon("Warden's halberd", "A massive adamantine-edged halberd. 1d10 + STR", () => D10.roll, _.strMod)
+
+
+/**
+  * Factory functions for creating new instances of abilities.
+  * Abilities hold state so they all need to be unique new instances
+  */
 object Abilities:
     def healingRune   = HealingRune()
     def runicBinding  = RunicBinding()
@@ -43,9 +62,9 @@ object Abilities:
     def poisonedBlade = PoisonedBlade()
 
     def cleric  = Vector[Ability](healingRune, runicBinding, sacredFlame)
-    def fighter = Vector[Ability](powerStrike, shieldBash, secondWind)
-    def wizard  = Vector[Ability](arcaneBolt, frostBind, fireburst)
-    def rogue   = Vector[Ability](feint, evasiveRoll, poisonedBlade)
+    def fighter = Vector[Ability](powerStrike, shieldBash,   secondWind)
+    def wizard  = Vector[Ability](arcaneBolt,  frostBind,    fireburst)
+    def rogue   = Vector[Ability](feint,       evasiveRoll,  poisonedBlade)
 
 
 private def placeholderTakeTurnProc(ctx: TurnContext): String =

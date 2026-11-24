@@ -24,6 +24,12 @@ class Encounter(var characters: Vector[Character]):
     var stage = Stage.Begin
     def ended = stage == Stage.End
 
+    private def sideDefeated(badGuys: Boolean) =
+        characters.filter(_.isBadGuy == badGuys).forall(!_.isAlive)
+
+    def isDecided = sideDefeated(badGuys = true) || sideDefeated(badGuys = false)
+    def playerLost = ended && sideDefeated(badGuys = false)
+
     def tick(): String =
         stage match
             case Stage.Begin  => rollInitiative
@@ -40,11 +46,11 @@ class Encounter(var characters: Vector[Character]):
 
         val (allies, enemies) = characters.partition(c => !c.isBadGuy)
 
-        "Your party:\n" +
-        allies.map(charDesc(_)).mkString("\n") +
-        "\n\nEnemy party:\n" +
-        enemies.map(charDesc(_)).mkString("\n")
+        "Your party:\n" + allies.map(charDesc(_)).mkString("\n") +
+        "\n\nEnemy party:\n" + enemies.map(charDesc(_)).mkString("\n")
 
+
+    def devKillAllEnemies(): Unit = characters.filter(_.isBadGuy).foreach(_.hp = 0)
 
     private def rollInitiative: String =
         val initiativeOrder = characters
@@ -52,6 +58,7 @@ class Encounter(var characters: Vector[Character]):
             .sortBy((c, totalRoll) => (-totalRoll, -c.stats.dex))
 
         characters = initiativeOrder.map(_._1)
+        characters.foreach(_.resetAbilityUses())
 
         stage = Stage.Middle
 
@@ -60,29 +67,37 @@ class Encounter(var characters: Vector[Character]):
 
 
     private def runTurn: String =
-        val turnCharacter = characters(currTurn)
-        currTurn = (currTurn + 1) % characters.size
-        turnCharacter.startTurn()
-
-        val (allies, enemies) = characters
-            .filter(c => c != turnCharacter && c.isAlive)
-            .partition(c => c.isBadGuy == turnCharacter.isBadGuy)
-
-        val turnContext = TurnContext(turnCharacter, allies, enemies, this)
-        val report = turnCharacter.takeTurn(turnContext)
-
-        val msg = s"${turnCharacter.name}'s turn:\n$report"
-        if checkForCompletion(turnContext) then
-            msg + s"\n${endCombat}"
+        if isDecided then
+            endCombat
         else
-            msg
+            def takeNextCharacter =
+                val c = characters(currTurn)
+                currTurn = (currTurn + 1) % characters.size
+                c
+
+            var turnCharacter = takeNextCharacter
+            while !turnCharacter.isAlive do
+                turnCharacter = takeNextCharacter
+
+            turnCharacter.startTurn()
+
+            val (allies, enemies) = characters
+                .filter(c => c != turnCharacter && c.isAlive)
+                .partition(c => c.isBadGuy == turnCharacter.isBadGuy)
+
+            val turnContext = TurnContext(turnCharacter, allies, enemies, this)
+            val report = turnCharacter.takeTurn(turnContext)
+            val msg = s"${whoseTurnText(turnCharacter.name)}\n$report"
+
+            if isDecided then msg + s"\n$endCombat" else msg
 
 
     private def endCombat: String =
         stage = Stage.End
         "Combat ended"
 
-
-    private def checkForCompletion(turnCtx: TurnContext): Boolean =
-        (!turnCtx.self.isAlive && !turnCtx.allies.exists(_.isAlive)) ||
-        !turnCtx.enemies.exists(_.isAlive)
+    private def whoseTurnText(charName: String): String =
+        if charName.toLowerCase == "you" then
+            "Your turn:"
+        else
+            s"${charName}'s turn:"

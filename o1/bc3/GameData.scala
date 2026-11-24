@@ -1,5 +1,7 @@
 package o1.bc3
 
+import scala.util.Random
+
 
 /**
   * This file has the basic content/data of the game
@@ -11,19 +13,21 @@ object Items:
     val sturdyKey       = Item("key", "Seems useful...")
     val bookOfKnowledge = Item("book of knowledge", MiscContent.bookOfKnowledgeContent)
     val healthPotion    = Item("potion of healing", "When consumed, restores 2d4 + 2 HP", Some(useHealthPotion))
-    val healthPotion2   = Item("potion of greater healing", "When consumed, restores 4d4 + 4 HP")
+    val healthPotion2   = Item("potion of greater healing", "When consumed, restores 4d4 + 4 HP", Some(useGreaterHealthPotion))
 
 
-    private def useHealthPotion(character: combat.Character): Unit =
+    private def useHealthPotion(character: combat.Character): String =
         val amount =  character.applyHp(2 * combat.D4.roll + 2)
-        ContextProvider.get.roundEvents += Event(s"${character.name} healed ${amount}HP")
+        s"${character.name} healed ${amount}HP"
 
-    private def useGreaterHealthPotion(character: combat.Character): Unit =
+    private def useGreaterHealthPotion(character: combat.Character): String =
         val amount = character.applyHp(4 * combat.D4.roll + 4)
-        ContextProvider.get.roundEvents += Event(s"${character.name} healed ${amount}HP")
+        s"${character.name} healed ${amount}HP"
 
 
 object NPCs:
+    import combat.{Character, CharacterClass as CC, Armor, Weapons, Abilities, Stats}
+
     /**
       * Backstory: Garn was among the dwarves tasked with protecting the Citadel's most sacred chambers.
       * He failed to defend them when the fortress fell, and now sees the opportunity to accompany you as a chance at redemption.
@@ -31,7 +35,7 @@ object NPCs:
     val garn: NPC = NPC("Garn", "An old but sturdy-looking dwarf, with a thick grey beard braided and bound with small iron rings. His face is weathered, bearing deep wrinkles and a long scar running across his left cheek. " +
         "He wears a suit of darkened dwarven armor, engraved with intricate runes that emit a faint blue glow. " +
         "Eyes hold the weariness of someone who has witnessed great loss.",
-        combat.Character("Garn", combat.CharacterClass.Cleric, combat.Armor.Medium(14), Scripts.garnCombatTakeTurn, false),
+        Character("Garn", CC.Cleric, Armor.Medium(14), Weapons.mace, Scripts.garnCombatTakeTurn, false, Abilities.cleric),
         Vector(
             DialogueSet(Vector(
                 "Garn: Hold! Another living soul? I thought I was the last one left in this cursed place.",
@@ -47,9 +51,45 @@ object NPCs:
             ), Scripts.garnJoinsYou)
         ));
 
-    val easyEnemy1: NPC = NPC("Bomboclat", "Small enemy", combat.Character("Bomboclat", combat.CharacterClass.Rogue, combat.Armor.Light(11), Scripts.smallEnemyAi, true, combat.Abilities.rogue))
-    val easyEnemy2: NPC = NPC("Your mom", "Small enemy", combat.Character("Your mom", combat.CharacterClass.Fighter, combat.Armor.Heavy(16), Scripts.smallEnemyAi, true, combat.Abilities.wizard))
+    private def enemy(name: String, desc: String, c: Character) = NPC(name, desc, c)
 
+    // Barracks
+    def imp = enemy("Imp",
+        "A spindly red-skinned imp, cackling as it picks through the belongings of the dead.",
+        Character("Imp", CC.Wizard, Armor.None(10), Weapons.dagger, Scripts.smallEnemyAi, true, Abilities.wizard))
+    def goblin = enemy("Goblin",
+        "A scrawny goblin raider wearing a dwarven helmet three sizes too big.",
+        Character("Goblin", CC.Rogue, Armor.Light(11), Weapons.shortsword, Scripts.smallEnemyAi, true, Abilities.rogue))
+
+    // Foundry
+    def slagGolem = enemy("Slag Golem",
+        "A hulking mass of cooled slag and scrap iron, its joints still glowing orange.",
+        Character("Slag Golem", CC.Fighter, Armor.Heavy(16), Weapons.slagFists, Scripts.smallEnemyAi, true, Abilities.fighter))
+    def emberSprite = enemy("Ember Sprite",
+        "A flickering wisp of living flame drifting out of a furnace mouth.",
+        Character("Ember Sprite", CC.Wizard, Armor.None(10), Weapons.emberTouch, Scripts.smallEnemyAi, true, Abilities.wizard))
+
+    // Rune Chamber
+    def hollowRuneKeeper = enemy("Hollow Rune-Keeper",
+        "A dwarf in rune-etched armor much like Garn's, eyes burning a sickly violet.",
+        Character("Hollow Rune-Keeper", CC.Cleric, Armor.Medium(14), Weapons.mace, Scripts.smallEnemyAi, true, Abilities.cleric))
+    def runeWisp = enemy("Rune Wisp",
+        "A knot of crackling rune-light that peeled itself off the walls.",
+        Character("Rune Wisp", CC.Rogue, Armor.None(11), Weapons.arcaneLash, Scripts.smallEnemyAi, true, Abilities.rogue))
+
+    /**
+      * Workaround to allow custom stats for main boss
+      */
+    private def boosted(c: Character, stats: Stats): Character =
+        c.stats = stats
+        c.hp = c.maxHp
+        c
+
+    // Warden's Sanctum
+    def ironWarden = enemy("Iron Warden", "An ancient dwarven construct, built to guard the Core and still powered by it.",
+        boosted(
+            Character("Iron Warden", CC.Fighter, Armor.Heavy(16), Weapons.wardenHalberd, Scripts.smallEnemyAi, true, Abilities.fighter),
+            Stats(16, 10, 16, 8, 12, 10)))
 
 
 object Rooms:
@@ -107,7 +147,7 @@ object Rooms:
       * Paths between rooms
       */
 
-    entrance.setNeighbor("gate", Path(hallway))
+    entrance.setNeighbor("gate", Path(hallway, "You see enemies aproaching...", Scripts.doorCombatTrigger))
     hallway.setNeighbors(Vector(
         "sturdy door"      -> Path(barracks, "Sturdy door is locked!", () => Scripts.keyOpenCond(Items.sturdyKey)),
         "small door left"  -> Path(keyRoom),
@@ -125,12 +165,12 @@ object Rooms:
     ))
 
     foundry.setNeighbors(Vector(
-        "carved door"      -> Path(hallOfAncestors),
+        "carved door"      -> Path(hallOfAncestors, "You see enemies aproaching...", Scripts.doorCombatTrigger),
         "heavy metal door" -> Path(barracks),
     ))
 
     runeChamber.setNeighbors(Vector(
-        "carved door"    -> Path(hallOfAncestors),
+        "carved door"    -> Path(hallOfAncestors, "You see enemies aproaching...", Scripts.doorCombatTrigger),
         "old door"       -> Path(barracks),
     ))
 
@@ -141,7 +181,7 @@ object Rooms:
     ))
 
     scanctum.setNeighbors(Vector(
-        "vault door"   -> Path(vault),
+        "vault door"   -> Path(vault, "An Iron Warden attacks you", Scripts.doorCombatTrigger),
         "dark passage" -> Path(hallOfAncestors),
     ))
 
@@ -162,14 +202,26 @@ object Rooms:
       *  Callbacks etc. in rooms
       */
 
+    // For testing
+    //entrance.addNpc(NPCs.goblin)
+    //entrance.addNpc(NPCs.easyEnemy2)
+
     companionRoom.onEnter.register(Scripts.companionRoomOnEnter)
     companionRoom.addNpc(NPCs.garn)
 
-    barracks.onEnter.register(Scripts.barracksEnterWithEnemies)
+    barracks.onEnter.register(Scripts.enterBarracksWithEnemies)
     barracks.onEnter.register(Scripts.barracksEnterWithoutGarn)
 
-    barracks.addNpc(NPCs.easyEnemy1)
-    barracks.addNpc(NPCs.easyEnemy2)
+    barracks.addNpc(NPCs.imp)
+    barracks.addNpc(NPCs.goblin)
+
+    foundry.addNpc(NPCs.slagGolem)
+    foundry.addNpc(NPCs.emberSprite)
+
+    runeChamber.addNpc(NPCs.hollowRuneKeeper)
+    runeChamber.addNpc(NPCs.runeWisp)
+
+    scanctum.addNpc(NPCs.ironWarden)
 
 
 /**
@@ -192,7 +244,7 @@ object Scripts:
         ContextProvider.get.roundEvents += Event("Garn joined your party\n\nYou can inspect your party by using the command: party")
         Rooms.companionRoom.description = MiscContent.companionRoomDesc2
 
-    def barracksEnterWithEnemies(): Boolean =
+    def enterBarracksWithEnemies(): Boolean =
         if ContextProvider.get.player.location.hostileCombatNpcs.nonEmpty then
             ContextProvider.get.roundEvents += Event("You hear a faint growl, there seems to be something here...")
             false
@@ -219,10 +271,11 @@ object Scripts:
         else true
 
     def garnCombatTakeTurn(combatCtx: combat.TurnContext): String =
-        "Garn took turn"
+        ContextProvider.get.player.startCombatTurn(combatCtx)
 
     def smallEnemyAi(combatCtx: combat.TurnContext): String =
-        "Enemy took a turn"
+        val target = combatCtx.enemies(Random.nextInt(combatCtx.enemies.size))
+        combatCtx.self.weaponAttack(target)
 
 
 /**
