@@ -26,8 +26,12 @@ object Rules:
         8 + proficiency + castingStat(caster.stats)
 
     def savingThrow(target: Character, statName: String, stat: Stats => Int, dc: Int): (Boolean, String) =
-        val roll  = D20.roll
+        val evasive = statName == "DEX" && target.evasiveSaveReady
+        if evasive then target.evasiveSaveReady = false
+
+        val roll  = if evasive then math.max(D20.roll, D20.roll) else D20.roll
         val total = roll + stat(target.stats)
         val saved = total >= dc
-        val text  = s"${target.name} makes a $statName save: $roll + ${stat(target.stats)} = $total vs DC $dc"
+        val advText = if evasive then " (evasive, advantage)" else ""
+        val text  = s"${target.does("make", "makes")} a $statName save$advText: $roll + ${stat(target.stats)} = $total vs DC $dc"
         (saved, text)

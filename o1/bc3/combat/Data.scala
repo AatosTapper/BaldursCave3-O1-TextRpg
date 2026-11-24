@@ -22,7 +22,7 @@ object DefaultCharacters:
     def cleric(c: CharacterClass)  = new Character("You", c, Armor.Medium(14), Weapons.mace,      placeholderTakeTurnProc, false, Abilities.cleric)
     def fighter(c: CharacterClass) = new Character("You", c, Armor.Heavy(17),  Weapons.longsword, placeholderTakeTurnProc, false, Abilities.fighter)
     def wizard(c: CharacterClass)  = new Character("You", c, Armor.None(10),   Weapons.dagger,    placeholderTakeTurnProc, false, Abilities.wizard)
-    def rogue(c: CharacterClass)   = new Character("You", c, Armor.Light(11),  Weapons.rapier,    placeholderTakeTurnProc, false, Abilities.rogue)
+    def rogue(c: CharacterClass)   = new Character("You", c, Armor.Light(12),  Weapons.rapier,    placeholderTakeTurnProc, false, Abilities.rogue)
 
 
 object Weapons:

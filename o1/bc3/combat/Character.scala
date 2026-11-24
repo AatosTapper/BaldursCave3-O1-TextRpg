@@ -88,22 +88,42 @@ class Character(
 
     private var effects  = Vector[Effect]()
 
+    private def playerBonus = if isBadGuy then 0 else 2
+
+
     var stats   = characterClass.baseStats
     var hp      = maxHp
-    def ac      = armor.getAC(stats)
+    def ac      = armor.getAC(stats) + acModifier
     def isAlive = hp > 0
 
     var currActions      = 1
     var currBonusActions = 1
 
-    // Effect related below
+    /**
+      * Effect related below
+      */
     var restrainedStacks = 0
-    def isRestrained = restrainedStacks > 0
+    var staggeredStacks  = 0
+    var poisonedStacks   = 0
+    var acModifier       = 0
+    def isRestrained     = restrainedStacks > 0
+    def isStaggered      = staggeredStacks > 0
+    def isPoisoned       = poisonedStacks > 0
+    // One time buffs (basically only rogue uses these), consumed when they trigger
+    var feintReady       = false  // advantage on next attack roll
+    var evasiveAcReady   = false  // +2 AC against next incoming attack
+    var evasiveSaveReady = false  // advantage on next DEX save
+    var bladePoisoned    = false  // next weapon hit adds poison
 
-    var staggeredStacks = 0
-    def isStaggered = staggeredStacks > 0
+    def hasDisadvantage = isRestrained || isStaggered || isPoisoned
 
-    def hasDisadvantage = isRestrained || isStaggered
+
+    def resetAbilityUses() = abilites.foreach(_.resetUses())
+    def clearCombatBuffs() =
+        feintReady       = false
+        evasiveAcReady   = false
+        evasiveSaveReady = false
+        bladePoisoned    = false
 
 
     def maxHp: Int =
@@ -114,19 +134,14 @@ class Character(
         lvl1Hp + lvl2And3Hp + conBonus
 
 
-    def attackBonus =
-        val proficiency = 2
-        var playerBonus = 0
-
-        if !isBadGuy then
-            playerBonus = 2
-
-        weapon.stat(stats) + proficiency + playerBonus
+    def attackBonus = weapon.stat(stats) + Rules.proficiency + playerBonus
+    def spellAttackBonus(castingStat: Stats => Int) = castingStat(stats) + Rules.proficiency + playerBonus
 
 
     def attackRoll(target: Character): (Int, String) =
-        val advantage = target.isRestrained
+        val advantage    = target.isRestrained || feintReady
         val disadvantage = hasDisadvantage
+        feintReady       = false
 
         if advantage == disadvantage then
             (D20.roll, "")
@@ -147,8 +162,6 @@ class Character(
         hp - oldHp
 
 
-    def resetAbilityUses() = abilites.foreach(_.resetUses())
-
     /**
       * Every character runs this at the start of their turn
       */
@@ -166,8 +179,7 @@ class Character(
         effects = effects.filter(sieve(_))
 
     def canUseWeaponAttack: Boolean = currActions > 0
-    def canUseItem: Boolean = currBonusActions > 0
-    def canUseAbility: Boolean = currActions > 0
+    def canUseItem: Boolean         = currBonusActions > 0
 
     def weaponAttack(target: Character): String =
         currActions -= 1
@@ -175,31 +187,64 @@ class Character(
 
 
     def resolveAttack(target: Character, attackName: String, bonusDice: () => Int = () => 0): String =
-        val (roll, rollNotes) = attackRoll(target)
-        val total             = roll + attackBonus
-        val crit              = roll == 20
-        val hits              = crit || (roll != 1 && total >= target.ac)
+        resolveHit(target, attackName, attackBonus, () => weapon.dice() + bonusDice(), weapon.stat(stats), isWeapon = true)
 
-        val rollText = s"$whoAttacks ${target.name} with ${weapon.name}$rollNotes: " +
-                       s"($total vs AC ${target.ac})"
+    def spellAttack(target: Character, spellName: String, castingStat: Stats => Int, dice: () => Int): String =
+        resolveHit(target, spellName, spellAttackBonus(castingStat), dice, 0, isWeapon = true)
+
+    private def resolveHit(target: Character, attackName: String, bonus: Int, dice: () => Int, damageMod: Int, isWeapon: Boolean): String =
+        val (roll, rollNotes) = attackRoll(target)
+
+        // Evasive Roll: +2 AC against this one attack
+        val evasive  = target.evasiveAcReady
+        val targetAc = target.ac + (if evasive then 2 else 0)
+        target.evasiveAcReady = false
+
+        val total = roll + bonus
+        val crit  = roll == 20
+        val hits  = crit || (roll != 1 && total >= targetAc)
+
+        val evasiveNote = if evasive then " (evasive +2)" else ""
+        val rollText = s"$whoAttacks ${target.name} with $attackName$rollNotes: " +
+                       s"($total vs AC ${targetAc}$evasiveNote)"
 
         if !hits then
             s"$rollText. Miss!"
         else
-            def allDice  = weapon.dice() + bonusDice()
-            val dice     = if crit then allDice + allDice else allDice
-            val damage   = math.max(dice + weapon.stat(stats), 1)
-            val dealt    = -target.applyHp(-damage)
-            val critText = if crit then " CRITICAL HIT!" else ""
+            val diceTotal = if crit then dice() + dice() else dice()
+            val damage    = math.max(diceTotal + damageMod, 1)
+            val dealt     = -target.applyHp(-damage)
+            val critText  = if crit then " CRITICAL HIT!" else ""
+            val hitText = s"$rollText. Hit!$critText ${target.does("take", "takes")} $dealt damage (${target.hp}/${target.maxHp} HP)."
 
-            s"$rollText. Hit!$critText ${whoTakes(target.name)} $dealt damage (${target.hp}/${target.maxHp} HP)."
+            if isWeapon && bladePoisoned then
+                bladePoisoned = false
+                hitText + "\n" + applyBladePoison(target)
+            else
+                hitText
+
+
+    private def applyBladePoison(target: Character): String =
+        val dealt = -target.applyHp(-D6.roll)
+        val poisonText = s"The poison burns: ${target.does("take", "takes")} $dealt poison damage (${target.hp}/${target.maxHp} HP)."
+
+        if !target.isAlive then
+            poisonText
+        else
+            val dc = Rules.spellSaveDC(this, _.dexMod)
+            val (saved, saveText) = Rules.savingThrow(target, "CON", _.conMod, dc)
+            if saved then
+                s"$poisonText\n$saveText. ${target.does("resist", "resists")} the poison."
+            else
+                target.addEffect(Poisoned())
+                s"$poisonText\n$saveText. ${target.does("are", "is")} poisoned! (disadvantage on attacks)"
 
     /**
       * Get only the abilities that can be used right now
       * Note: Doesn't guarantee that there exist valid targets,
       *       only that this character is able to use the ability now
       */
-    def getAvailableAbilities: Vector[Ability] =
+    def availableAbilities: Vector[Ability] =
         abilites.filter(_.available(this))
 
     /**
@@ -217,13 +262,18 @@ class Character(
         val effectText = if effects.isEmpty then "" else "  [" + effects.map(_.name).mkString(", ") + "]"
         s"HP: $hp/$maxHp  AC: $ac$effectText"
 
-    def whoAttacks: String =
-        if name.toLowerCase == "you" then "You attack"
-        else s"$name attacks"
 
-    def whoTakes(name: String): String =
-        if name.toLowerCase == "you" then "You take"
-        else s"$name takes"
+    def isYou: Boolean = name.equalsIgnoreCase("you")
+
+    def does(youForm: String, otherForm: String): String =
+        if isYou then s"You $youForm" else s"$name $otherForm"
+
+    def objName: String    = if isYou then "you" else name
+    def them: String       = if isYou then "you" else "them"
+    def their: String      = if isYou then "your" else "their"
+    def themselves: String = if isYou then "yourself" else "themselves"
+
+    def whoAttacks: String = does("attack", "attacks")
 
     override def toString: String =
         characterClass.desc + "\n" + statusDesc + "\n\nAbilities:\n" +

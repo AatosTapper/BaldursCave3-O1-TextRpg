@@ -30,8 +30,8 @@ class PlayerTurnState(context: GameContext) extends State:
             else ""
 
         def castInfo: String =
-            if character.canUseAbility then
-                "    cast [ability] on [target] (1 A)\n"
+            if character.availableAbilities.nonEmpty then
+                "    cast [ability] on [target]\n"
             else ""
 
         def useItemInfo: String =
@@ -51,9 +51,9 @@ class PlayerTurnState(context: GameContext) extends State:
 
     override def info: String =
         context.combatState.info +
-        s"\n\nActions: ${character.currActions}A    Bonus actions: ${character.currBonusActions}BA (both reset every turn)\n" +
+        s"\n\nActions: ${character.currActions}A, Bonus actions: ${character.currBonusActions}BA (both reset every turn)\n" +
         s"Main weapon: ${character.weapon.name}: ${character.weapon.desc}\n" +
-        s"Abilities:\n" + character.getAvailableAbilities.map(a => "    " + s"${a.name}: ${a.usesLeftInfo}").mkString("\n")
+        s"Abilities:\n" + character.availableAbilities.map(a => "    " + s"${a.name} (${a.costInfo}) (${a.usesLeftInfo})").mkString("\n")
 
 
     private def getTarget(name: String): Option[combat.Character] = otherCharacters.find(_.name.toLowerCase == name.toLowerCase)
@@ -86,32 +86,34 @@ class PlayerTurnState(context: GameContext) extends State:
             case Some(ability) if !ability.available(character) =>
                 s"${ability.name} can't be used right now."
             case Some(ability) =>
-                val valid = (character +: otherCharacters)
-                    .filter(c => c.isAlive && ability.isTargetValid(character, c))
-
-                findTarget(targetName, valid) match
-                    case Some(target) => ability.use(character, Seq(target))
-                    case None         => s"Invalid target.\nChoose a target: ${valid.map(_.name).mkString(", ")}\n(cast ${ability.name} on [target])"
+                val valid = (character +: otherCharacters).filter(c => c.isAlive && ability.isTargetValid(character, c))
+                if ability.hitsAllTargets then
+                    ability.use(character, valid)
+                else
+                    findTarget(targetName, valid) match
+                        case Some(target) => ability.use(character, Seq(target))
+                        case None         => s"Invalid target.\nChoose a target: ${valid.map(_.name).mkString(", ")}\n(cast ${ability.name} on [target])"
 
 
     private def tryUseItem(name: String): Option[String] =
+        def useItem(item: Item): Option[String] =
+            item.onUse match
+                case Some(onUse) =>
+                    character.currBonusActions -= 1
+                    context.player.items.remove(name)
+                    Some(onUse(character))
+                case None => Some(s"Item $name can't be used")
+
         if character.canUseItem then
             context.player.items.get(name) match
-                case Some(item) =>
-                    item.onUse match
-                        case Some(onUse) =>
-                            character.currBonusActions -= 1
-                            context.player.items.remove(name)
-                            Some(onUse(character))
-                        case None => Some(s"Item $name can't be used")
-
+                case Some(item) => useItem(item)
                 case None => Some(s"You don't have $name.")
         else None
 
 
     private def inspectAbility(name: String): String =
         character.getKnownAbilities.find(_.name.toLowerCase == name.toLowerCase) match
-            case Some(ability) => s"${ability.name} (1 AP) (${ability.usagesInfo}):\n    ${ability.desc}"
+            case Some(ability) => s"${ability.name} (${ability.costInfo}) (${ability.usagesInfo}):\n    ${ability.desc}"
             case None          => s"Unknown ability \"$name\""
 
 

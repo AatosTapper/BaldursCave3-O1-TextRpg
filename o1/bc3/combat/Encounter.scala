@@ -58,7 +58,9 @@ class Encounter(var characters: Vector[Character]):
             .sortBy((c, totalRoll) => (-totalRoll, -c.stats.dex))
 
         characters = initiativeOrder.map(_._1)
-        characters.foreach(_.resetAbilityUses())
+        characters.foreach(c =>
+            c.resetAbilityUses()
+            c.clearCombatBuffs())
 
         stage = Stage.Middle
 

@@ -32,7 +32,7 @@ object NPCs:
       * Backstory: Garn was among the dwarves tasked with protecting the Citadel's most sacred chambers.
       * He failed to defend them when the fortress fell, and now sees the opportunity to accompany you as a chance at redemption.
       */
-    val garn: NPC = NPC("Garn", "An old but sturdy-looking dwarf, with a thick grey beard braided and bound with small iron rings. His face is weathered, bearing deep wrinkles and a long scar running across his left cheek. " +
+    def garn: NPC = NPC("Garn", "An old but sturdy-looking dwarf, with a thick grey beard braided and bound with small iron rings. His face is weathered, bearing deep wrinkles and a long scar running across his left cheek. " +
         "He wears a suit of darkened dwarven armor, engraved with intricate runes that emit a faint blue glow. " +
         "Eyes hold the weariness of someone who has witnessed great loss.",
         Character("Garn", CC.Cleric, Armor.Medium(14), Weapons.mace, Scripts.garnCombatTakeTurn, false, Abilities.cleric),
@@ -56,26 +56,26 @@ object NPCs:
     // Barracks
     def imp = enemy("Imp",
         "A spindly red-skinned imp, cackling as it picks through the belongings of the dead.",
-        Character("Imp", CC.Wizard, Armor.None(10), Weapons.dagger, Scripts.smallEnemyAi, true, Abilities.wizard))
+        Character("Imp", CC.Wizard, Armor.None(10), Weapons.dagger, Scripts.basicEnemyAi, true, Abilities.wizard))
     def goblin = enemy("Goblin",
         "A scrawny goblin raider wearing a dwarven helmet three sizes too big.",
-        Character("Goblin", CC.Rogue, Armor.Light(11), Weapons.shortsword, Scripts.smallEnemyAi, true, Abilities.rogue))
+        Character("Goblin", CC.Rogue, Armor.Light(11), Weapons.shortsword, Scripts.basicEnemyAi, true, Abilities.rogue))
 
     // Foundry
     def slagGolem = enemy("Slag Golem",
         "A hulking mass of cooled slag and scrap iron, its joints still glowing orange.",
-        Character("Slag Golem", CC.Fighter, Armor.Heavy(16), Weapons.slagFists, Scripts.smallEnemyAi, true, Abilities.fighter))
+        Character("Slag Golem", CC.Fighter, Armor.Heavy(16), Weapons.slagFists, Scripts.basicEnemyAi, true, Abilities.fighter))
     def emberSprite = enemy("Ember Sprite",
         "A flickering wisp of living flame drifting out of a furnace mouth.",
-        Character("Ember Sprite", CC.Wizard, Armor.None(10), Weapons.emberTouch, Scripts.smallEnemyAi, true, Abilities.wizard))
+        Character("Ember Sprite", CC.Wizard, Armor.None(10), Weapons.emberTouch, Scripts.basicEnemyAi, true, Abilities.wizard))
 
     // Rune Chamber
     def hollowRuneKeeper = enemy("Hollow Rune-Keeper",
         "A dwarf in rune-etched armor much like Garn's, eyes burning a sickly violet.",
-        Character("Hollow Rune-Keeper", CC.Cleric, Armor.Medium(14), Weapons.mace, Scripts.smallEnemyAi, true, Abilities.cleric))
+        Character("Hollow Rune-Keeper", CC.Cleric, Armor.Medium(14), Weapons.mace, Scripts.basicEnemyAi, true, Abilities.cleric))
     def runeWisp = enemy("Rune Wisp",
         "A knot of crackling rune-light that peeled itself off the walls.",
-        Character("Rune Wisp", CC.Rogue, Armor.None(11), Weapons.arcaneLash, Scripts.smallEnemyAi, true, Abilities.rogue))
+        Character("Rune Wisp", CC.Rogue, Armor.None(11), Weapons.arcaneLash, Scripts.basicEnemyAi, true, Abilities.rogue))
 
     /**
       * Workaround to allow custom stats for main boss
@@ -88,11 +88,11 @@ object NPCs:
     // Warden's Sanctum
     def ironWarden = enemy("Iron Warden", "An ancient dwarven construct, built to guard the Core and still powered by it.",
         boosted(
-            Character("Iron Warden", CC.Fighter, Armor.Heavy(16), Weapons.wardenHalberd, Scripts.smallEnemyAi, true, Abilities.fighter),
+            Character("Iron Warden", CC.Fighter, Armor.Heavy(16), Weapons.wardenHalberd, Scripts.basicEnemyAi, true, Abilities.fighter),
             Stats(16, 10, 16, 8, 12, 10)))
 
 
-object Rooms:
+class World:
     val entrance = Area(
         "The Iron Threshold (entrance)",
         "A massive stone entry hall carved directly into the mountain. Rusted iron supports line the walls, and the remains of an enormous dwarven gate stand partially open. The air is cold and still, with the distant sound of dripping water.")
@@ -147,7 +147,7 @@ object Rooms:
       * Paths between rooms
       */
 
-    entrance.setNeighbor("gate", Path(hallway, "You see enemies aproaching...", Scripts.doorCombatTrigger))
+    entrance.setNeighbor("gate", Path(hallway, "Before going through the door, you see enemies aproaching...", Scripts.doorCombatTrigger))
     hallway.setNeighbors(Vector(
         "sturdy door"      -> Path(barracks, "Sturdy door is locked!", () => Scripts.keyOpenCond(Items.sturdyKey)),
         "small door left"  -> Path(keyRoom),
@@ -159,18 +159,18 @@ object Rooms:
     companionRoom.setNeighbor("small door", Path(hallway))
 
     barracks.setNeighbors(Vector(
-        "heavy metal door" -> Path(foundry, "You see enemies aproaching...", Scripts.doorCombatTrigger),
-        "old door"         -> Path(runeChamber, "You see enemies aproaching...", Scripts.doorCombatTrigger),
+        "heavy metal door" -> Path(foundry, "Before going through the door, you see enemies aproaching...", Scripts.doorCombatTrigger),
+        "old door"         -> Path(runeChamber, "Before going through the door, you see enemies aproaching...", Scripts.doorCombatTrigger),
         "sturdy door"      -> Path(hallway, "Sturdy door is locked!", () => Scripts.keyOpenCond(Items.sturdyKey))
     ))
 
     foundry.setNeighbors(Vector(
-        "carved door"      -> Path(hallOfAncestors, "You see enemies aproaching...", Scripts.doorCombatTrigger),
+        "carved door"      -> Path(hallOfAncestors, "Before going through the door, you see enemies aproaching...", Scripts.doorCombatTrigger),
         "heavy metal door" -> Path(barracks),
     ))
 
     runeChamber.setNeighbors(Vector(
-        "carved door"    -> Path(hallOfAncestors, "You see enemies aproaching...", Scripts.doorCombatTrigger),
+        "carved door"    -> Path(hallOfAncestors, "Before going through the door, you see enemies aproaching...", Scripts.doorCombatTrigger),
         "old door"       -> Path(barracks),
     ))
 
@@ -239,10 +239,11 @@ object Scripts:
         true // Only show this hint once
 
     def garnJoinsYou() =
-        ContextProvider.get.player.location.removeNpc(NPCs.garn.name)
-        ContextProvider.get.party.garnData = Some(NPCs.garn.characterData)
-        ContextProvider.get.roundEvents += Event("Garn joined your party\n\nYou can inspect your party by using the command: party")
-        Rooms.companionRoom.description = MiscContent.companionRoomDesc2
+        val ctx = ContextProvider.get
+        ctx.player.location.removeNpc(NPCs.garn.name)
+        ctx.party.garnData = Some(NPCs.garn.characterData)
+        ctx.roundEvents += Event("Garn joined your party\n\nYou can inspect your party by using the command: party")
+        ctx.world.companionRoom.description = MiscContent.companionRoomDesc2
 
     def enterBarracksWithEnemies(): Boolean =
         if ContextProvider.get.player.location.hostileCombatNpcs.nonEmpty then
@@ -273,9 +274,50 @@ object Scripts:
     def garnCombatTakeTurn(combatCtx: combat.TurnContext): String =
         ContextProvider.get.player.startCombatTurn(combatCtx)
 
-    def smallEnemyAi(combatCtx: combat.TurnContext): String =
-        val target = combatCtx.enemies(Random.nextInt(combatCtx.enemies.size))
-        combatCtx.self.weaponAttack(target)
+    def basicEnemyAi(ctx: combat.TurnContext): String =
+        val abilityChance = 0.35 // Stopping the ai from ability spam...
+
+        def validTargets(a: combat.Ability): Seq[combat.Character] =
+            ((ctx.allies :+ ctx.self) ++ ctx.enemies).filter(c => c.isAlive && a.isTargetValid(ctx.self, c))
+
+        def useOn(a: combat.Ability, targets: Seq[combat.Character]): String =
+            if a.hitsAllTargets then a.use(ctx.self, targets)
+            else a.use(ctx.self, Seq(targets(Random.nextInt(targets.size))))
+
+        // Tries abilities in random order and returns the first one that was actually used
+        def firstOf(abilities: Seq[combat.Ability], attempt: combat.Ability => Option[String]): Option[String] =
+            Random.shuffle(abilities)
+                .iterator
+                .flatMap(attempt)
+                .nextOption()
+
+        // First tries healing
+        val lowHp = (ctx.allies :+ ctx.self).filter(c => c.isAlive && c.hp <= c.maxHp / 2)
+        val healReport = firstOf(
+            ctx.self.availableAbilities.filter(_.isHealing),
+            a => Random.shuffle(lowHp).find(a.isTargetValid(ctx.self, _)).map(t => a.use(ctx.self, Seq(t))))
+
+        // Sometimes tries offensive abilities
+        def tryAbility(a: combat.Ability): Option[String] =
+            val targets = validTargets(a)
+            Option.when(targets.nonEmpty)(useOn(a, targets))
+
+        def abilityStep(bonus: Boolean): Option[String] =
+            if Random.nextDouble() < abilityChance then
+                firstOf(ctx.self.availableAbilities.filter(a => !a.isHealing && a.usesBonusAction == bonus), tryAbility)
+            else None
+
+        val bonusReport  = abilityStep(bonus = true)
+        val actionReport = abilityStep(bonus = false)
+
+        // Last use a basic weapon attack if it's still possible
+        val livingEnemies = ctx.enemies.filter(_.isAlive)
+        val attackReport =
+            if ctx.self.canUseWeaponAttack && livingEnemies.nonEmpty then
+                Some(ctx.self.weaponAttack(livingEnemies(Random.nextInt(livingEnemies.size))))
+            else None
+
+        Seq(healReport, bonusReport, actionReport, attackReport).flatten.mkString("\n")
 
 
 /**

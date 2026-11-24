@@ -11,21 +11,25 @@ class GameContext:
     var characterSelectState = CharacterSelectState(this)
     val explorationState     = ExplorationState(this)
     val dialogueState        = DialogueState(this)
-    val combatState          = CombatState(this)
-    val playerTurnState      = PlayerTurnState(this)
+    var combatState          = CombatState(this)
+    var playerTurnState      = PlayerTurnState(this)
     val playerDiedState      = PlayerDiedState(this)
 
     var state: State         = characterSelectState
-    var player               = Player(Rooms.entrance, this)
+    var world                = World()
+    var player               = Player(world.entrance, this)
     var party                = Party()
     var roundEvents          = Buffer[Event]()
 
 
     def reset(): Unit =
         characterSelectState = CharacterSelectState(this)
+        combatState          = CombatState(this)
+        playerTurnState      = PlayerTurnState(this)
 
         state  = characterSelectState
-        player = Player(Rooms.entrance, this)
+        world  = World()
+        player = Player(world.entrance, this)
         party  = Party()
         roundEvents.clear()
 
