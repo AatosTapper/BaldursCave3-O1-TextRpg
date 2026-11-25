@@ -34,5 +34,3 @@ class DialogueState(context: GameContext) extends State:
         currNpc match
             case Some(npc) => npc.name + "\n" + npc.characterData + "\n\n" + npc.description
             case None => "No character to talk to (How are you even here???)"
-
-end DialogueState

@@ -55,5 +55,3 @@ trait Ability(val name: String, val desc: String, val encounterUsageLimit: Optio
             user.currBonusActions -= 1
         else
             user.currActions -= 1
-
-end Ability

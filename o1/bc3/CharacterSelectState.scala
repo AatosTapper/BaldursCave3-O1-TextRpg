@@ -63,5 +63,3 @@ class CharacterSelectState(context: GameContext) extends State:
         combat.Explanations.allStats.find(_._1 == arg.toLowerCase) match
             case Some(name, exp) => exp
             case None => "Invalid stat name"
-
-end CharacterSelectState

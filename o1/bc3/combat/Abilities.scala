@@ -2,7 +2,7 @@ package o1.bc3.combat
 
 /**
   *
-  * Greetings for TA!
+  * Greetings for TA
   * This file contains mainly tedious implementations for the 12 main abilities.
   * The code is a little convoluted but there's really no better way because there are specific
   * definitions on how each ability works in DND, and sometimes there just isn't a very clean way to implement them in code

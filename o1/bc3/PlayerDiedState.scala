@@ -6,9 +6,8 @@ class PlayerDiedState(context: GameContext) extends State:
             case "restart" =>
                 context.reset()
                 Some("Restarted game.")
-            case "quit" => None
-                Some(context.player.quit())
-            case other => None
+            case "quit" => Some(context.player.quit())
+            case other  => None
 
     override def help: String =
         "Commands:\n" +

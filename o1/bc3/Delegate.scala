@@ -15,4 +15,3 @@ class Delegate:
     def register(callback: () => Boolean) = callbacks.append(callback)
     def trigger() = callbacks.filterInPlace(!_())
     def clear() = callbacks.clear()
-end Delegate

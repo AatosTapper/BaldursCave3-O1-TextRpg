@@ -20,4 +20,4 @@ refactor the GUI system, action system, player system and much more...
 
 # Additional notes:
 Almost the whole turn based combat system was done in one day (~6h straight grind) so stuff like PlayerTurnState, Encounter
-and combat.Character may be a bit messy. A lot of this was also due to the original Adventure assignment's shitty architecture
+and combat.Character may be a bit messy. A lot of this was also due to the original Adventure assignment's bad architecture

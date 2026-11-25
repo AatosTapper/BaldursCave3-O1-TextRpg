@@ -13,5 +13,3 @@ trait Effect(val name: String, val desc: String, durationTurns: Int):
     def onBegin(target: Character): Unit = ()
     def onUpdate(target: Character): Unit = ()
     def onEnd(target: Character): Unit = ()
-
-end Effect
