@@ -14,15 +14,33 @@ object Items:
     val bookOfKnowledge = Item("book of knowledge", MiscContent.bookOfKnowledgeContent)
     val healthPotion    = Item("potion of healing", "When consumed, restores 2d4 + 2 HP", Some(useHealthPotion))
     val healthPotion2   = Item("potion of greater healing", "When consumed, restores 4d4 + 4 HP", Some(useGreaterHealthPotion))
+    val dwarvenStout    = Item("dwarven stout", "A dusty bottle of strong dwarven ale. Grants an extra action on the turn it's used.", Some(useStout))
+    val smokePellet     = Item("smoke pellet", "A crude goblin smoke bomb. +2 AC against the next attack and advantage on the next DEX save.", Some(useSmokePellet))
+    val slagPlate       = Item("slag plate", "A still-warm chunk of the golem's plating. Strap it on for +2 AC for a round.", Some(useSlagPlate))
+
+    private def useHealthPotion(c: combat.Character): String =
+        val amount =  c.applyHp(combat.D4.roll + combat.D4.roll + 2)
+        s"${c.does("drink", "drinks")} the potion, restoring ${amount} HP"
+
+    private def useGreaterHealthPotion(c: combat.Character): String =
+        val amount = c.applyHp(combat.D4.roll + combat.D4.roll + 4)
+        s"${c.does("drink", "drinks")} the potion, restoring ${amount} HP"
+
+    private def useStout(c: combat.Character): String =
+        c.currActions += 1
+        s"${c.does("drink", "drinks")} the stout. +1 action this turn!"
+
+    private def useSmokePellet(c: combat.Character): String =
+        c.evasiveAcReady = true
+        c.evasiveSaveReady = true
+        s"${c.does("vanish", "vanishes")} into a cloud of smoke. +2 AC against the next attack."
+
+    private def useSlagPlate(c: combat.Character): String =
+        c.addEffect(combat.Fortified())
+        s"${c.does("strap", "straps")} on the slag plate. +2 AC for a round."
 
 
-    private def useHealthPotion(character: combat.Character): String =
-        val amount =  character.applyHp(2 * combat.D4.roll + 2)
-        s"${character.name} healed ${amount}HP"
 
-    private def useGreaterHealthPotion(character: combat.Character): String =
-        val amount = character.applyHp(4 * combat.D4.roll + 4)
-        s"${character.name} healed ${amount}HP"
 
 
 object NPCs:
@@ -49,33 +67,54 @@ object NPCs:
                 "Garn: Perhaps... Perhaps this is my chance to set things right. I know these halls, and my runes can mend wounds as well as protect against harm. You won't have to face whatever lurks below alone.",
                 "Garn: Very well. I shall accompany you and get revenge. This time, I will not abandon my post.",
             ), Scripts.garnJoinsYou)
-        ));
-
-    private def enemy(name: String, desc: String, c: Character) = NPC(name, desc, c)
+        ))
 
     // Barracks
-    def imp = enemy("Imp",
+    def imp = NPC("Imp",
         "A spindly red-skinned imp, cackling as it picks through the belongings of the dead.",
-        Character("Imp", CC.Wizard, Armor.None(10), Weapons.dagger, Scripts.basicEnemyAi, true, Abilities.wizard))
-    def goblin = enemy("Goblin",
+        Character("Imp", CC.Wizard, Armor.None(10), Weapons.dagger, Scripts.basicEnemyAi, true, Abilities.wizard),
+        Vector(
+            DialogueSet(Vector(
+                "The imp slightly lifts its head from the coin purse it was rifling through, flashing a row of needle-sharp teeth.",
+                "Imp: Ooh, fresh pockets! Hold still, let's see what shiny things you brought me!"
+            ))
+        ),
+        Vector(Items.dwarvenStout))
+
+    def goblin = NPC("Goblin",
         "A scrawny goblin raider wearing a dwarven helmet three sizes too big.",
-        Character("Goblin", CC.Rogue, Armor.Light(11), Weapons.shortsword, Scripts.basicEnemyAi, true, Abilities.rogue))
+        Character("Goblin", CC.Rogue, Armor.Light(11), Weapons.shortsword, Scripts.basicEnemyAi, true, Abilities.rogue),
+        Vector(
+            DialogueSet(Vector(
+                "The goblin shoves the oversized helmet back from its eyes, squinting at you.",
+                "Goblin: You got rations on you? Drop the pack and get lost before I poke holes in you!"
+            ))
+        ))
+
 
     // Foundry
-    def slagGolem = enemy("Slag Golem",
+    def slagGolem = NPC("Slag Golem",
         "A hulking mass of cooled slag and scrap iron, its joints still glowing orange.",
-        Character("Slag Golem", CC.Fighter, Armor.Heavy(16), Weapons.slagFists, Scripts.basicEnemyAi, true, Abilities.fighter))
-    def emberSprite = enemy("Ember Sprite",
+        Character("Slag Golem", CC.Fighter, Armor.Heavy(16), Weapons.slagFists, Scripts.basicEnemyAi, true, Abilities.fighter),
+        Vector(),
+        Vector(Items.slagPlate))
+
+    def emberSprite = NPC("Ember Sprite",
         "A flickering wisp of living flame drifting out of a furnace mouth.",
         Character("Ember Sprite", CC.Wizard, Armor.None(10), Weapons.emberTouch, Scripts.basicEnemyAi, true, Abilities.wizard))
 
+
     // Rune Chamber
-    def hollowRuneKeeper = enemy("Hollow Rune-Keeper",
+    def hollowRuneKeeper = NPC("Hollow Rune-Keeper",
         "A dwarf in rune-etched armor much like Garn's, eyes burning a sickly violet.",
-        Character("Hollow Rune-Keeper", CC.Cleric, Armor.Medium(14), Weapons.mace, Scripts.basicEnemyAi, true, Abilities.cleric))
-    def runeWisp = enemy("Rune Wisp",
+        Character("Hollow Rune-Keeper", CC.Cleric, Armor.Medium(13), Weapons.mace, Scripts.basicEnemyAi, true, Abilities.cleric),
+        Vector(),
+        Vector(Items.smokePellet))
+
+    def runeWisp = NPC("Rune Wisp",
         "A knot of crackling rune-light that peeled itself off the walls.",
         Character("Rune Wisp", CC.Rogue, Armor.None(11), Weapons.arcaneLash, Scripts.basicEnemyAi, true, Abilities.rogue))
+
 
     /**
       * Workaround to allow custom stats for main boss
@@ -86,10 +125,17 @@ object NPCs:
         c
 
     // Warden's Sanctum
-    def ironWarden = enemy("Iron Warden", "An ancient dwarven construct, built to guard the Core and still powered by it.",
+    def ironWarden = NPC("Iron Warden", "An ancient dwarven construct, built to guard the Core and still powered by it.",
         boosted(
             Character("Iron Warden", CC.Fighter, Armor.Heavy(16), Weapons.wardenHalberd, Scripts.basicEnemyAi, true, Abilities.fighter),
-            Stats(16, 10, 16, 8, 12, 10)))
+            Stats(16, 10, 16, 8, 12, 10)),
+            Vector(
+                DialogueSet(Vector(
+                    "The warden looks at you with an imposing presence.",
+                    "It won't let you take the core."
+                ))
+            )
+        )
 
 
 class World:
@@ -271,11 +317,14 @@ object Scripts:
             false
         else true
 
+
     def garnCombatTakeTurn(combatCtx: combat.TurnContext): String =
         ContextProvider.get.player.startCombatTurn(combatCtx)
 
+
     def basicEnemyAi(ctx: combat.TurnContext): String =
-        val abilityChance = 0.35 // Stopping the ai from ability spam...
+        val healingChance = 0.5
+        val abilityChance = 0.3
 
         def validTargets(a: combat.Ability): Seq[combat.Character] =
             ((ctx.allies :+ ctx.self) ++ ctx.enemies).filter(c => c.isAlive && a.isTargetValid(ctx.self, c))
@@ -292,10 +341,13 @@ object Scripts:
                 .nextOption()
 
         // First tries healing
-        val lowHp = (ctx.allies :+ ctx.self).filter(c => c.isAlive && c.hp <= c.maxHp / 2)
-        val healReport = firstOf(
-            ctx.self.availableAbilities.filter(_.isHealing),
-            a => Random.shuffle(lowHp).find(a.isTargetValid(ctx.self, _)).map(t => a.use(ctx.self, Seq(t))))
+        val healReport =
+            if Random.nextDouble() < healingChance then
+                val lowHp = (ctx.allies :+ ctx.self).filter(c => c.isAlive && c.hp <= c.maxHp / 2)
+                firstOf(
+                    ctx.self.availableAbilities.filter(_.isHealing),
+                    a => Random.shuffle(lowHp).find(a.isTargetValid(ctx.self, _)).map(t => a.use(ctx.self, Seq(t))))
+            else None
 
         // Sometimes tries offensive abilities
         def tryAbility(a: combat.Ability): Option[String] =
@@ -310,7 +362,7 @@ object Scripts:
         val bonusReport  = abilityStep(bonus = true)
         val actionReport = abilityStep(bonus = false)
 
-        // Last use a basic weapon attack if it's still possible
+        // Last uses a basic weapon attack if it's still possible
         val livingEnemies = ctx.enemies.filter(_.isAlive)
         val attackReport =
             if ctx.self.canUseWeaponAttack && livingEnemies.nonEmpty then
@@ -340,7 +392,7 @@ object MiscContent:
 
     def goodbyeMessage(won: Boolean) =
         if won then
-            "The heavy core just barely fits into your bag. You will finally be able to use the armor you found months ago! But first, you have to get out of here..."
+            "The heavy core just barely fits into your bag. You will finally be able to use the armor you found months ago!\n\nGame Completed"
         else
             "Stuck here for eternity?"
 

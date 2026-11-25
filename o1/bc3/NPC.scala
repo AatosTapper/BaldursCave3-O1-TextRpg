@@ -2,10 +2,11 @@ package o1.bc3
 
 
 class NPC(
-    val name: String,
-    val description: String,
+    val name:          String,
+    val description:   String,
     val characterData: combat.Character,
-    dialogues: Vector[DialogueSet] = Vector[DialogueSet]()):
+    dialogues:         Vector[DialogueSet] = Vector(),
+    val loot:          Vector[Item] = Vector()):
 
     private var currDialogue = 0
     /**

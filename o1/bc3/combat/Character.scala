@@ -88,7 +88,8 @@ class Character(
 
     private var effects  = Vector[Effect]()
 
-    private def playerBonus = if isBadGuy then 0 else 2
+    // Having things hit a bit more often feels better
+    def playerBonus = if isBadGuy then 0 else 2
 
 
     var stats   = characterClass.baseStats

@@ -41,4 +41,11 @@ class CombatState(context: GameContext) extends State:
 
     private def handleCombatEnd() =
         context.player.location.removeDeadNpcs()
+        context.party.garnData match
+            case Some(garn) =>
+                if !garn.isAlive then
+                    garn.hp = 1
+                    context.roundEvents += Event("You help Garn up. Probably should rest now.")
+            case None => ()
+
         context.state = context.explorationState

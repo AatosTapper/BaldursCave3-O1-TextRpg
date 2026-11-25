@@ -22,7 +22,16 @@ class Area(var name: String, var description: String, var sideNotes: String = ""
     def getNpc(npcName: String): Option[NPC]        = npcs.get(npcName.toLowerCase)
     def containsNpc(npcName: String): Boolean       = npcs.exists(_._1 == npcName.toLowerCase)
     def hostileCombatNpcs: Vector[combat.Character] = npcs.map((name, npc) => npc.characterData).filter(_.isBadGuy).toVector
-    def removeDeadNpcs(): Unit                      = npcs.filterInPlace((name, npc) => npc.characterData.isAlive)
+
+    def removeDeadNpcs(): Unit =
+        def dropLoot(npc: NPC) =
+            npc.loot.foreach { item =>
+                addItem(item)
+                ContextProvider.get.roundEvents += Event(s"${npc.name} dropped a ${item.name}.")
+            }
+
+        npcs.filter(!_._2.characterData.isAlive).foreach((name, npc) => dropLoot(npc))
+        npcs.filterInPlace((name, npc) => npc.characterData.isAlive)
 
     def neighbor(direction: String) = neighbors.get(direction)
 

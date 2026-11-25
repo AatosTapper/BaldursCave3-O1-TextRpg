@@ -19,6 +19,7 @@ class PlayerTurnState(context: GameContext) extends State:
             case "use"       => tryUseItem(modifiers)
             case "inspect"   => Some(inspectAbility(modifiers))
             case "inventory" => Some(context.player.inventory)
+            case "examine"   => Some(context.player.examine(modifiers))
             case "end"       => Some(endTurn)
             case other       => None
 
@@ -46,6 +47,7 @@ class PlayerTurnState(context: GameContext) extends State:
              useItemInfo +
         "    inspect [ability name]\n" +
         "    inventory: see current items\n" +
+        "    examine [item in inventory]\n" +
         "    end: ends your turn\n"
 
 

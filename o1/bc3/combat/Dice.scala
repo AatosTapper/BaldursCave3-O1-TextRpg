@@ -23,7 +23,7 @@ object Rules:
     val proficiency = 2
 
     def spellSaveDC(caster: Character, castingStat: Stats => Int): Int =
-        8 + proficiency + castingStat(caster.stats)
+        8 + proficiency + castingStat(caster.stats) + caster.playerBonus
 
     def savingThrow(target: Character, statName: String, stat: Stats => Int, dc: Int): (Boolean, String) =
         val evasive = statName == "DEX" && target.evasiveSaveReady

@@ -46,7 +46,7 @@ class RunicBinding extends Ability("Runic Binding", "Casts a binding rune that e
         receivers.map(applyOnTarget(_)).mkString("\n")
 
 
-class SacredFlame extends Ability("Sacred Flame", "Calls down magical fire, dealing 1d8 radiant damage to an enemy that fails a DEX saving throw.", None):
+class SacredFlame extends Ability("Sacred Flame", "Calls down magical fire, dealing 1d8 + WIS modifier radiant damage to an enemy that fails a DEX saving throw.", None):
     override def isTargetValid(user: Character, receiver: Character): Boolean = user.isBadGuy != receiver.isBadGuy && receiver.isAlive
     override protected def canUseNow(user: Character): Boolean = true
 
@@ -59,7 +59,7 @@ class SacredFlame extends Ability("Sacred Flame", "Calls down magical fire, deal
             if saved then
                 s"$saveText. ${target.does("dodge", "dodges")} the flame!"
             else
-                val dealt = -target.applyHp(-D8.roll)
+                val dealt = -target.applyHp(-(D8.roll + user.stats.wisMod))
                 s"$saveText. Radiant fire engulfs ${target.objName} for $dealt damage (${target.hp}/${target.maxHp} HP)."
         }.mkString("\n")
 
@@ -171,7 +171,7 @@ class Fireburst extends Ability("Fireburst", "Creates an explosion of flames, de
             val damage            = if saved then rolled / 2 else rolled
             val dealt             = -target.applyHp(-damage)
             val result            = if saved then "half damage" else "full damage"
-            s"    $saveText → $result: ${target.name} takes $dealt fire damage (${target.hp}/${target.maxHp} HP)."
+            s"    $saveText → $result: ${target.does("take", "takes")} $dealt fire damage (${target.hp}/${target.maxHp} HP)."
         }
 
         val where = if user.isBadGuy then "your party" else "the enemies"
