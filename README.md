@@ -1,3 +1,5 @@
+_This repository is the final project for Aalto o1 programming course_
+
 # In general:
 
 I decided to implement a simplified Dungeons & Dragons system for this game.
